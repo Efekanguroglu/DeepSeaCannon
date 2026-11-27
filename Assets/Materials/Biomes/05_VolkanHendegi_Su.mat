@@ -1,0 +1,54 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: 05_VolkanHendegi_Su
+  m_Shader: {fileID: 4800000, guid: 491d34712a0a94bfb801bb287a191044, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _MainTex:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _BandMid: 0.36
+    - _BandSoftness: 0.006
+    - _BandTop: 0.72
+    - _CausticScale: 1.25
+    - _CausticStrength: 0.2
+    - _FlowOffset: 0
+    - _GradientBottom: 0
+    - _GradientTop: 18
+    - _RaySpeed: 0.25
+    - _RayStrength: 0.12
+    - _SwirlSpeed: 0.015
+    - _SwirlTurns: 3
+    m_Colors:
+    - _CausticColor: {r: 1, g: 0.8, b: 0.6, a: 1}
+    - _ColorBottom: {r: 0.34, g: 0.09, b: 0.07, a: 1}
+    - _ColorMid: {r: 0.26, g: 0.16, b: 0.26, a: 1}
+    - _ColorTop: {r: 0.36, g: 0.3, b: 0.42, a: 1}
+    - _RayColor: {r: 1, g: 0.72, b: 0.52, a: 1}
+    - _Swirl1: {r: 7.5, g: 14.5, b: 2.2, a: 0.25}
+    - _Swirl2: {r: 21.5, g: 12.5, b: 1.5, a: 0.2}
+    - _SwirlColor: {r: 1, g: 0.8, b: 0.6, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

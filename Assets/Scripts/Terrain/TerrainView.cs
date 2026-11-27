@@ -20,10 +20,11 @@ namespace CannonDeepSea.TerrainSystem
             _spriteRenderer = GetComponent<SpriteRenderer>();
             ReleaseRuntimeAssets();
 
-            _runtimeTexture = new Texture2D(grid.Width, grid.Height, TextureFormat.RGBA32, false)
+            // linear: harita renk değil veri taşır, sRGB dönüşümü olmamalı
+            _runtimeTexture = new Texture2D(grid.Width, grid.Height, TextureFormat.RGBA32, false, true)
             {
                 name = "Terrain (runtime)",
-                filterMode = FilterMode.Point,
+                filterMode = FilterMode.Bilinear, // yumuşak kenar: boyalı shader eşiği bundan hesaplar
                 wrapMode = TextureWrapMode.Clamp
             };
             _runtimeTexture.SetPixels32(grid.Pixels);

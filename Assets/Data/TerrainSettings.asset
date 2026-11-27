@@ -16,5 +16,5 @@ MonoBehaviour:
   chunkSize: 32
   solidAlphaThreshold: 0.5
   tintCraterRim: 1
-  craterRimColor: {r: 0.45, g: 0.32, b: 0.18, a: 1}
+  craterRimColor: {r: 0.28, g: 0.22, b: 0.48, a: 1}
   craterRimWidth: 1.5

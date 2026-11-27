@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 537d5d28420dd4dea92455ef36904581, type: 3}
+  m_Name: 05_VolkanHendegi
+  m_EditorClassIdentifier: Assembly-CSharp::CannonDeepSea.EnvironmentSystem.BiomeData
+  displayName: "Volkan Hende\u011Fi"
+  description: "Kara bazalt, derin bir hendek ve dipte k\u0131z\u0131l bir volkan."
+  terrainMaterial: {fileID: 2100000, guid: 1b84cf911141448a4b67a768a4d03be3, type: 2}
+  waterMaterial: {fileID: 2100000, guid: 39d1c6a3611ec4beca6702bb8808a733, type: 2}
+  currentMaxStrength: 3.5
+  currentChangeInterval: 6

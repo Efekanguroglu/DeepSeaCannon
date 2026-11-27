@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 537d5d28420dd4dea92455ef36904581, type: 3}
+  m_Name: 09_KayaKemerleri
+  m_EditorClassIdentifier: Assembly-CSharp::CannonDeepSea.EnvironmentSystem.BiomeData
+  displayName: Kaya Kemerleri
+  description: "F\u0131rt\u0131nal\u0131 sular\u0131n alt\u0131nda iki yakay\u0131 ba\u011Flayan dev bir kaya kemeri."
+  terrainMaterial: {fileID: 2100000, guid: 66028c43d2852447499e5c93c9e3b009, type: 2}
+  waterMaterial: {fileID: 2100000, guid: f5a868c30f410461491b188b82861a91, type: 2}
+  currentMaxStrength: 4.5
+  currentChangeInterval: 5

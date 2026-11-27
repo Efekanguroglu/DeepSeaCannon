@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 537d5d28420dd4dea92455ef36904581, type: 3}
+  m_Name: 04_BatikLiman
+  m_EditorClassIdentifier: Assembly-CSharp::CannonDeepSea.EnvironmentSystem.BiomeData
+  displayName: "Bat\u0131k Liman"
+  description: "Eski iskeleler ve dibe oturmu\u015F bir gemi g\xF6vdesi."
+  terrainMaterial: {fileID: 2100000, guid: ba1946375ab1b4f44b1a69466cdf94de, type: 2}
+  waterMaterial: {fileID: 2100000, guid: 03a6db4d4993f481baf0d00f76eb13ef, type: 2}
+  currentMaxStrength: 2
+  currentChangeInterval: 10

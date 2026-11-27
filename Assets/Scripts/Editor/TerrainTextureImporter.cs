@@ -5,7 +5,7 @@ namespace CannonDeepSea.EditorTools
 {
     /// <summary>
     /// Assets/Sprites/Terrain klasörüne ilk kez giren her haritayı zemin için doğru ayarlarla içe aktarır:
-    /// Read/Write açık, piksel filtresi, sıkıştırma yok, pivot sol alt, 10 piksel = 1 birim.
+    /// Read/Write açık, yumuşak (bilinear) filtre, sıkıştırma yok, pivot sol alt, 10 piksel = 1 birim.
     /// Sonradan elle değiştirilen ayarlara dokunmaz.
     /// </summary>
     public sealed class TerrainTextureImporter : AssetPostprocessor
@@ -23,7 +23,8 @@ namespace CannonDeepSea.EditorTools
             importer.spriteImportMode = SpriteImportMode.Single;
             importer.spritePixelsPerUnit = PixelsPerUnit;
             importer.isReadable = true;
-            importer.filterMode = FilterMode.Point;
+            importer.sRGBTexture = false; // harita veri taşır (derinlik, desen, yanık, katılık)
+            importer.filterMode = FilterMode.Bilinear; // boyalı shader yumuşak kenarı bundan üretir
             importer.textureCompression = TextureImporterCompression.Uncompressed;
             importer.mipmapEnabled = false;
             importer.alphaIsTransparency = true;

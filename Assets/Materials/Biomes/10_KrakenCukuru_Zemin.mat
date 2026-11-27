@@ -1,0 +1,57 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: 10_KrakenCukuru_Zemin
+  m_Shader: {fileID: 4800000, guid: d236dba0a86bb4a279cc6a86d6e9be10, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _DetailTex:
+        m_Texture: {fileID: 2800000, guid: 7d9c770905b954c539af41a5ad415486, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _MainTex:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _AccentMode: 1
+    - _BandWidth: 3
+    - _DetailScale: 0.12
+    - _DetailStrength: 0.08
+    - _MiddleDepth: 0.41
+    - _OutlineWidth: 0.28
+    - _RimStrength: 0.55
+    - _ShadowStrength: 0.7
+    - _SurfaceDepth: 0.08
+    - _Threshold: 0.5
+    m_Colors:
+    - _AccentColor: {r: 0.9, g: 0.28, b: 0.48, a: 1}
+    - _DeepColor: {r: 0.19, g: 0.1, b: 0.19, a: 1}
+    - _LightDir: {r: -0.35, g: 1, b: 0, a: 0}
+    - _MiddleColor: {r: 0.33, g: 0.19, b: 0.31, a: 1}
+    - _OutlineColor: {r: 0.06, g: 0.02, b: 0.07, a: 1}
+    - _RimColor: {r: 1, g: 0.54, b: 0.72, a: 1}
+    - _ScorchColor: {r: 0.45, g: 0.37999994, b: 0.62, a: 1}
+    - _ShadowColor: {r: 0.7, g: 0.58, b: 0.8, a: 1}
+    - _SurfaceColor: {r: 0.48, g: 0.27, b: 0.43, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

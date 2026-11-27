@@ -19,13 +19,13 @@ namespace CannonDeepSea.TerrainSystem
         [Range(0.01f, 1f)] public float solidAlphaThreshold = 0.5f;
 
         [Header("Krater görünümü")]
-        [Tooltip("Krater kenarındaki pikseller koyulaşsın mı?")]
+        [Tooltip("Krater kenarı yanık izi alsın mı?")]
         public bool tintCraterRim = true;
 
-        [Tooltip("Krater kenarı rengi.")]
-        public Color craterRimColor = new Color(0.45f, 0.32f, 0.18f, 1f);
+        [Tooltip("Her patlamanın kenara eklediği yanık miktarı (0–1). Renk, zemin materyalindeki Yanık Rengi'nden gelir.")]
+        [Range(0f, 1f)] public float craterScorch = 0.45f;
 
         [Tooltip("Krater kenarının kalınlığı (hücre).")]
-        [Min(0f)] public float craterRimWidth = 1.5f;
+        [Min(0f)] public float craterRimWidth = 2f;
     }
 }

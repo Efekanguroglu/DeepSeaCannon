@@ -35,12 +35,13 @@ namespace CannonDeepSea.EditorTools
             const int width = 320;
             const int height = 180;
             var pixels = new Color32[width * height];
-            var random = new System.Random(7);
 
-            var top = new Color32(236, 206, 140, 255);
-            var middle = new Color32(214, 170, 98, 255);
-            var deep = new Color32(158, 112, 62, 255);
-            var stone = new Color32(112, 94, 82, 255);
+            // Van Gogh paleti: krom sarısı yüzey, okra orta katman, derinlerde mor-mavi gölge.
+            // Renkler yumuşak geçişli; fırça izlerini boyalı shader ekler.
+            var top = new Color(0.95f, 0.80f, 0.36f);
+            var middle = new Color(0.82f, 0.56f, 0.24f);
+            var deep = new Color(0.42f, 0.33f, 0.52f);
+            var stone = new Color(0.27f, 0.33f, 0.58f);
 
             for (int x = 0; x < width; x++)
             {
@@ -50,16 +51,29 @@ namespace CannonDeepSea.EditorTools
                 float noise = (Mathf.PerlinNoise(x * 0.02f, 13.37f) - 0.5f) * Mathf.Lerp(0.10f, 0.02f, bank)
                               + (Mathf.PerlinNoise(x * 0.09f, 42.0f) - 0.5f) * 0.02f;
                 float surfaceHeight = Mathf.Lerp(0.28f, 0.55f, bank) + noise;  // kıyılar yüksek, orta vadi
-                int surface = Mathf.Clamp(Mathf.RoundToInt(surfaceHeight * height), 1, height - 1);
+                float surfaceF = Mathf.Clamp(surfaceHeight * height, 1f, height - 1f);
+                int surface = Mathf.CeilToInt(surfaceF);
 
-                for (int y = 0; y < surface; y++)
+                for (int y = 0; y < height; y++)
                 {
-                    int depth = surface - y;
-                    Color32 c = depth < 4 ? top : depth < 22 ? middle : deep;
-                    if (depth > 12 && Mathf.PerlinNoise(x * 0.15f, y * 0.15f) > 0.76f) c = stone;
+                    float coverage = Mathf.Clamp01(surfaceF - y); // yüzey pikselinde kısmi doluluk: eğimler pürüzsüz çıkar
+                    if (coverage <= 0f)
+                    {
+                        // Boş hücre: renk yüzeyle aynı, alfa 0 (yumuşak kenarda renk karışmasın)
+                        pixels[y * width + x] = new Color(top.r, top.g, top.b, 0f);
+                        continue;
+                    }
 
-                    float shade = 0.94f + (float)random.NextDouble() * 0.06f;
-                    pixels[y * width + x] = new Color32((byte)(c.r * shade), (byte)(c.g * shade), (byte)(c.b * shade), 255);
+                    float depth = (surfaceF - y) / height;
+                    depth += (Mathf.PerlinNoise(x * 0.04f, y * 0.04f) - 0.5f) * 0.05f;
+                    Color c = Color.Lerp(top, middle, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.005f, 0.06f, depth)));
+                    c = Color.Lerp(c, deep, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.10f, 0.32f, depth)));
+
+                    float rock = Mathf.PerlinNoise(x * 0.05f + 100f, y * 0.05f + 100f);
+                    if (surface - y > 8) c = Color.Lerp(c, stone, 0.45f * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.68f, 0.82f, rock)));
+
+                    c.a = coverage;
+                    pixels[y * width + x] = c;
                 }
             }
 

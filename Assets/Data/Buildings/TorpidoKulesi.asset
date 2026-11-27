@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b6c85f04c61524eac97f71785dbb54d2, type: 3}
+  m_Name: TorpidoKulesi
+  m_EditorClassIdentifier: Assembly-CSharp::CannonDeepSea.Buildings.BuildingDefinition
+  displayName: Torpido Kulesi
+  prefab: {fileID: 7097219811432728293, guid: cf514ac90d2ea49d6acf0c71cff10060, type: 3}
+  cost: 25
+  maxHealth: 120
+  influenceRadius: 2.2
+  size: {x: 0.9, y: 1.5}
+  isHeadquarters: 0
+  tint: {r: 0.36, g: 0.56, b: 0.64, a: 1}

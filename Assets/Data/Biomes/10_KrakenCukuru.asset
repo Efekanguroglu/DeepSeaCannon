@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 537d5d28420dd4dea92455ef36904581, type: 3}
+  m_Name: 10_KrakenCukuru
+  m_EditorClassIdentifier: Assembly-CSharp::CannonDeepSea.EnvironmentSystem.BiomeData
+  displayName: "Kraken \xC7ukuru"
+  description: "\u0130nci resifinin sakland\u0131\u011F\u0131 dev \xE7ukur; dokuna\xE7 bi\xE7imli s\u0131rtlar."
+  terrainMaterial: {fileID: 2100000, guid: 5c1e721f9ae78440d837b3aab595def3, type: 2}
+  waterMaterial: {fileID: 2100000, guid: 586be0a4e60564e7c86b248b055093a6, type: 2}
+  currentMaxStrength: 5
+  currentChangeInterval: 5

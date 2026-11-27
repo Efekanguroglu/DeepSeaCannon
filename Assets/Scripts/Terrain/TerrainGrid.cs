@@ -35,45 +35,52 @@ namespace CannonDeepSea.TerrainSystem
         /// Hücre koordinatında bir daire oyar ve değişen alanı döner.
         /// Hiçbir hücre silinmediyse genişliği 0 olan bir RectInt döner.
         /// </summary>
-        public RectInt CarveCircle(Vector2 center, float radius, bool tintRim, Color32 rimColor, float rimWidth)
+        /// <summary>
+        /// Hücre koordinatında bir daire oyar ve değişen alanı döner.
+        /// Hiçbir hücre değişmediyse genişliği 0 olan bir RectInt döner.
+        /// </summary>
+        public RectInt CarveCircle(Vector2 center, float radius, bool scorchRim, float scorchAmount, float rimWidth)
         {
-            float outer = radius + (tintRim ? rimWidth : 0f);
+            float outer = radius + 0.5f + (scorchRim ? rimWidth : 0f);
             int minX = Mathf.Max(0, Mathf.FloorToInt(center.x - outer));
             int maxX = Mathf.Min(Width - 1, Mathf.CeilToInt(center.x + outer));
             int minY = Mathf.Max(0, Mathf.FloorToInt(center.y - outer));
             int maxY = Mathf.Min(Height - 1, Mathf.CeilToInt(center.y + outer));
             if (minX > maxX || minY > maxY) return default;
 
-            float inner2 = radius * radius;
-            float outer2 = outer * outer;
-            bool removedAny = false;
-            var empty = new Color32(0, 0, 0, 0);
+            bool changed = false;
 
             for (int y = minY; y <= maxY; y++)
             {
                 float dy = y + 0.5f - center.y;
                 for (int x = minX; x <= maxX; x++)
                 {
-                    float dx = x + 0.5f - center.x;
-                    float d2 = dx * dx + dy * dy;
                     int i = y * Width + x;
+                    if (Pixels[i].a == 0) continue;
 
-                    if (d2 <= inner2)
+                    float dx = x + 0.5f - center.x;
+                    float distance = Mathf.Sqrt(dx * dx + dy * dy);
+
+                    // Kenarda yarım hücrelik yumuşak geçiş: krater çizgisi pürüzsüz görünür.
+                    // Yalnızca alfa düşer; renk korunur ki yumuşak kenarlarda siyah sızmasın.
+                    byte coverage = (byte)(Mathf.Clamp01(distance - radius + 0.5f) * 255f);
+                    if (coverage < Pixels[i].a)
                     {
-                        if (Pixels[i].a != 0)
-                        {
-                            Pixels[i] = empty;
-                            removedAny = true;
-                        }
+                        Pixels[i].a = coverage;
+                        changed = true;
                     }
-                    else if (tintRim && d2 <= outer2 && Pixels[i].a >= _solidAlpha)
+                    else if (scorchRim && distance <= outer && Pixels[i].a >= _solidAlpha)
                     {
-                        Pixels[i] = Color32.Lerp(Pixels[i], rimColor, 0.5f);
+                        // Yanık izi B kanalında birikir; kenara yaklaştıkça güçlü
+                        float falloff = 1f - Mathf.Clamp01((distance - radius) / Mathf.Max(outer - radius, 0.01f));
+                        int scorch = Pixels[i].b + Mathf.RoundToInt(scorchAmount * 255f * falloff);
+                        Pixels[i].b = (byte)Mathf.Min(255, scorch);
+                        changed = true;
                     }
                 }
             }
 
-            return removedAny ? new RectInt(minX, minY, maxX - minX + 1, maxY - minY + 1) : default;
+            return changed ? new RectInt(minX, minY, maxX - minX + 1, maxY - minY + 1) : default;
         }
     }
 }

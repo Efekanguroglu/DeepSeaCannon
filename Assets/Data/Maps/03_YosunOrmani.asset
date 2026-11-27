@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ffa9a90e10ea74dfeab3e890c7883532, type: 3}
+  m_Name: 03_YosunOrmani
+  m_EditorClassIdentifier: Assembly-CSharp::CannonDeepSea.Levels.MapData
+  displayName: "Yosun Orman\u0131"
+  intro: "Uzun yosunlar ak\u0131nt\u0131y\u0131 yutuyor, at\u0131\u015Flar\u0131n sapabilir."
+  biome: {fileID: 11400000, guid: 7f1218f03c2c3470294421eff51d57ea, type: 2}
+  map: {fileID: 21300000, guid: 71e32f820633f4b48a330d6759115cc8, type: 3}

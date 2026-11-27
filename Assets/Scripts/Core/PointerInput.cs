@@ -35,7 +35,32 @@ namespace CannonDeepSea.Core
             }
         }
 
-        public static Vector2 ScreenPosition
+        public static bool PrimaryHeld
+        {
+            get
+            {
+#if ENABLE_INPUT_SYSTEM
+                return Mouse.current != null && Mouse.current.leftButton.isPressed;
+#else
+                return Input.GetMouseButton(0);
+#endif
+            }
+        }
+
+        public static bool PrimaryReleasedThisFrame
+        {
+            get
+            {
+#if ENABLE_INPUT_SYSTEM
+                return Mouse.current != null && Mouse.current.leftButton.wasReleasedThisFrame;
+#else
+                return Input.GetMouseButtonUp(0);
+#endif
+            }
+        }
+
+        
+public static Vector2 ScreenPosition
         {
             get
             {

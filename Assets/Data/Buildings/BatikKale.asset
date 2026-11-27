@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b6c85f04c61524eac97f71785dbb54d2, type: 3}
+  m_Name: BatikKale
+  m_EditorClassIdentifier: Assembly-CSharp::CannonDeepSea.Buildings.BuildingDefinition
+  displayName: "Bat\u0131k Kale"
+  prefab: {fileID: 6189139101506754253, guid: eaaf2176ac392430ba6137952a7f608a, type: 3}
+  cost: 0
+  maxHealth: 400
+  influenceRadius: 5
+  size: {x: 2.6, y: 1.5}
+  isHeadquarters: 1
+  tint: {r: 0.62, g: 0.42, b: 0.3, a: 1}

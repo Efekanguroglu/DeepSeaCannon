@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 537d5d28420dd4dea92455ef36904581, type: 3}
+  m_Name: 03_YosunOrmani
+  m_EditorClassIdentifier: Assembly-CSharp::CannonDeepSea.EnvironmentSystem.BiomeData
+  displayName: "Yosun Orman\u0131"
+  description: "Uzun yosunlar ve ince kaya s\xFCtunlar\u0131; ak\u0131nt\u0131 burada sert eser."
+  terrainMaterial: {fileID: 2100000, guid: 516880a1fd8af45179aad773a9bff0c8, type: 2}
+  waterMaterial: {fileID: 2100000, guid: 082cbb39812e94ab4a093f25e2bd30a9, type: 2}
+  currentMaxStrength: 3
+  currentChangeInterval: 8

@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ffa9a90e10ea74dfeab3e890c7883532, type: 3}
+  m_Name: 01_SigLagun
+  m_EditorClassIdentifier: Assembly-CSharp::CannonDeepSea.Levels.MapData
+  displayName: "S\u0131\u011F Lag\xFCn"
+  intro: "Her \u015Fey burada, s\u0131\u011F sularda ba\u015Flad\u0131."
+  biome: {fileID: 11400000, guid: 3925a273a0af14d198c4c35d7e3673f3, type: 2}
+  map: {fileID: 21300000, guid: d4003fff7c1804f6e892549fbd5b4558, type: 3}

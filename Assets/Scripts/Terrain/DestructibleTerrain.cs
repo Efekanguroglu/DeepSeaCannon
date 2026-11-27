@@ -28,7 +28,11 @@ namespace CannonDeepSea.TerrainSystem
         /// <summary>Zemin oyulunca değişen hücre alanıyla tetiklenir. Yapılar düşme kontrolü için dinleyecek.</summary>
         public event Action<RectInt> Changed;
 
-        public TerrainGrid Grid { get; private set; }
+        /// <summary>Zemin baştan kurulunca tetiklenir (ör. harita değişince).</summary>
+        public event Action Rebuilt;
+
+        
+public TerrainGrid Grid { get; private set; }
         public TerrainSettings Settings => settings;
 
         public Rect WorldBounds => Grid == null
@@ -57,7 +61,59 @@ namespace CannonDeepSea.TerrainSystem
             EnsureChunks();
             foreach (TerrainChunk chunk in _chunks)
                 chunk.Rebuild(Grid, settings.cellSize);
+
+            Rebuilt?.Invoke();
         }
+
+        /// <summary>Haritayı değiştirir. rebuild true ise zemin hemen yeniden kurulur.</summary>
+        public void SetMap(Texture2D newMap, bool rebuild = true)
+        {
+            map = newMap;
+            if (rebuild) Build();
+        }
+
+        /// <summary>
+        /// Verilen noktadan aşağı doğru, en fazla maxDepth birim içindeki ilk zemin yüzeyini bulur.
+        /// Nokta zeminin içindeyse false döner.
+        /// </summary>
+        public bool TryGetGroundBelow(Vector2 from, float maxDepth, out float surfaceY)
+        {
+            surfaceY = 0f;
+            if (Grid == null) return false;
+
+            Vector2 cell = WorldToCell(from);
+            int x = Mathf.FloorToInt(cell.x);
+            int startY = Mathf.FloorToInt(cell.y);
+            int minY = Mathf.Max(0, Mathf.FloorToInt(cell.y - maxDepth / settings.cellSize));
+            if (x < 0 || x >= Grid.Width || Grid.IsSolid(x, startY)) return false;
+
+            for (int y = Mathf.Min(startY, Grid.Height - 1); y >= minY; y--)
+            {
+                if (!Grid.IsSolid(x, y)) continue;
+                surfaceY = CellToWorld(new Vector2(x, y + 1)).y;
+                return true;
+            }
+            return false;
+        }
+
+        /// <summary>Verilen x konumundaki en üst katı yüzeyin yüksekliğini bulur.</summary>
+        public bool TryGetSurfaceY(float worldX, out float surfaceY)
+        {
+            surfaceY = 0f;
+            if (Grid == null) return false;
+
+            int x = Mathf.FloorToInt(WorldToCell(new Vector2(worldX, transform.position.y)).x);
+            if (x < 0 || x >= Grid.Width) return false;
+
+            for (int y = Grid.Height - 1; y >= 0; y--)
+            {
+                if (!Grid.IsSolid(x, y)) continue;
+                surfaceY = CellToWorld(new Vector2(x, y + 1)).y;
+                return true;
+            }
+            return false;
+        }
+
 
         /// <summary>Dünya koordinatında bir daire oyar. Bir şey oyulduysa true döner.</summary>
         public bool Carve(Vector2 worldCenter, float worldRadius)
@@ -68,7 +124,7 @@ namespace CannonDeepSea.TerrainSystem
                 WorldToCell(worldCenter),
                 worldRadius / settings.cellSize,
                 settings.tintCraterRim,
-                settings.craterRimColor,
+                settings.craterScorch,
                 settings.craterRimWidth);
 
             if (changed.width == 0) return false;
