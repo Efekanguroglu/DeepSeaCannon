@@ -57,6 +57,24 @@ namespace CannonDeepSea.Combat
         public float Charge01 => _charge;
         public bool IsReady => _cooldownTimer <= 0f;
         public Vector2 Origin => barrelPivot != null ? (Vector2)barrelPivot.position : (Vector2)transform.position;
+        public float MinSpeed => minSpeed;
+        public float MaxSpeed => maxSpeed;
+        public float MuzzleDistance => muzzleDistance;
+        public ProjectileData ProjectileData => projectileData;
+        public Projectile ProjectilePrefab => projectilePrefab;
+        public Battlefield Battlefield => battlefield;
+
+        /// <summary>Gücün (0–1) karşılık geldiği çıkış hızı.</summary>
+        public float SpeedFor(float power01) => Mathf.Lerp(minSpeed, maxSpeed, Mathf.Clamp01(power01));
+
+        /// <summary>Çıkış hızının karşılık geldiği güç (0–1).</summary>
+        public float PowerFor(float speed) => Mathf.InverseLerp(minSpeed, maxSpeed, speed);
+
+        /// <summary>Namluyu bir yöne çevirir (ateş etmeden). Rakip nişan alırken kullanır.</summary>
+        public void Aim(Vector2 direction)
+        {
+            if (direction.sqrMagnitude > 0.0001f) _aim = direction.normalized;
+        }
 
         public bool PlayerControlled
         {
@@ -109,15 +127,18 @@ namespace CannonDeepSea.Combat
         }
 
         /// <summary>Verilen yön ve güçle (0–1) bir mermi fırlatır. Bekleme süresindeyse false döner.</summary>
-        public bool Fire(Vector2 direction, float power01)
+public bool Fire(Vector2 direction, float power01) => Fire(direction, power01, out _);
+
+        /// <summary>Verilen yön ve güçle (0–1) bir mermi fırlatır ve mermiyi verir. Bekleme süresindeyse false döner.</summary>
+        public bool Fire(Vector2 direction, float power01, out Projectile projectile)
         {
+            projectile = null;
             if (!IsReady || projectilePrefab == null || projectileData == null) return false;
             if (direction.sqrMagnitude < 0.0001f) return false;
 
             _aim = direction.normalized;
-            float speed = Mathf.Lerp(minSpeed, maxSpeed, Mathf.Clamp01(power01));
-            Projectile projectile = Instantiate(projectilePrefab, Muzzle, Quaternion.identity);
-            projectile.Launch(_aim * speed, projectileData, battlefield, Team);
+            projectile = Instantiate(projectilePrefab, Muzzle, Quaternion.identity);
+            projectile.Launch(_aim * SpeedFor(power01), projectileData, battlefield, Team);
             _cooldownTimer = cooldown;
             _charge = 0f;
             return true;

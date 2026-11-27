@@ -23,10 +23,11 @@ namespace CannonDeepSea.EnvironmentSystem
         float _offset;
         float _smoothedStrength;
 
-        void Awake()
+// OnEnable: kod yeniden yüklendiğinde (oyun açıkken derleme) de tekrar çalışır; Awake çalışmaz
+        void OnEnable()
         {
             _renderer = GetComponent<Renderer>();
-            _block = new MaterialPropertyBlock();
+            if (_block == null) _block = new MaterialPropertyBlock();
         }
 
         void Update()

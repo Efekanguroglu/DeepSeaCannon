@@ -19,6 +19,9 @@ namespace CannonDeepSea.Combat
         public ProjectileData Data => _data;
         public Team Team { get; private set; }
 
+        /// <summary>Uçuş bitince bir kez tetiklenir: nasıl bittiği ve nerede. Rakip yapay zeka atışını buna göre düzeltir.</summary>
+        public event System.Action<Projectile, ProjectileOutcome, Vector2> Finished;
+
         void Awake()
         {
             _body = GetComponent<Rigidbody2D>();
@@ -34,9 +37,9 @@ namespace CannonDeepSea.Combat
             FaceVelocity();
         }
 
-        void FixedUpdate()
+void FixedUpdate()
         {
-            if (_data == null) return;
+            if (_data == null || _exploded) return;
 
             if (_battlefield != null)
                 _body.AddForce(_battlefield.CurrentForce * _data.currentInfluence);
@@ -45,28 +48,34 @@ namespace CannonDeepSea.Combat
 
             _age += Time.fixedDeltaTime;
             if (_age >= _data.lifetime || (_battlefield != null && _battlefield.IsOutOfBounds(_body.position)))
-                Destroy(gameObject);
+                Finish(ProjectileOutcome.Expired, _body.position);
         }
 
-        void OnCollisionEnter2D(Collision2D collision)
+void OnCollisionEnter2D(Collision2D collision)
         {
             if (_exploded || _data == null) return;
-            _exploded = true;
 
             Vector2 point = collision.contactCount > 0 ? collision.GetContact(0).point : _body.position;
             if (_battlefield != null) _battlefield.Explode(point, _data.craterRadius, _data.damage);
-            Destroy(gameObject);
+            Finish(ProjectileOutcome.Exploded, point);
         }
 
         // Rakip baloncuk kubbesine giren mermi kenarda zararsızca yutulur
-        void OnTriggerEnter2D(Collider2D other)
+void OnTriggerEnter2D(Collider2D other)
         {
             if (_exploded || _data == null) return;
             var dome = other.GetComponent<ShieldDome>();
             if (dome == null || !dome.IsUp || dome.Team == Team) return;
 
-            _exploded = true;
             dome.Absorb(_data.damage);
+            Finish(ProjectileOutcome.Absorbed, _body.position);
+        }
+
+        void Finish(ProjectileOutcome outcome, Vector2 point)
+        {
+            _exploded = true;
+            Finished?.Invoke(this, outcome, point);
+            Finished = null;
             Destroy(gameObject);
         }
 

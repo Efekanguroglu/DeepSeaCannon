@@ -10568,6 +10568,98 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0, y: 0}
+--- !u!1 &2123873778
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2123873781}
+  - component: {fileID: 2123873780}
+  - component: {fileID: 2123873779}
+  m_Layer: 0
+  m_Name: Rakip (YZ)
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &2123873779
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2123873778}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 459fd65113e074f5ca23d98f76c2a7bd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CannonDeepSea.AI.AiGunner
+  team: 1
+  terrain: {fileID: 2063225504}
+  accuracy: 0.55
+  maxInitialError: 4
+  currentAwareness: 0.5
+  learnRate: 0.8
+  thinkTime: {x: 0.8, y: 2.2}
+  aimTime: 0.7
+  maxShotsPerTarget: 8
+  minElevation: 15
+  maxElevation: 75
+  elevationStep: 5
+--- !u!114 &2123873780
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2123873778}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 63e9055a6062d470ab72a9a8f22d95eb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CannonDeepSea.AI.AiBuilder
+  team: 1
+  terrain: {fileID: 2063225504}
+  influence: {fileID: 1183638808}
+  wallet: {fileID: 41617668}
+  options:
+  - definition: {fileID: 11400000, guid: 04d7c4c465b724218bdcc0154c82b96f, type: 2}
+    weight: 3
+    maxCount: 3
+    openingCount: 1
+    frontBias: -0.7
+  - definition: {fileID: 11400000, guid: 1e00b3eb0cccb48499a8ebdb41d88a59, type: 2}
+    weight: 3
+    maxCount: 4
+    openingCount: 1
+    frontBias: 0.6
+  - definition: {fileID: 11400000, guid: 8ec144bd3ace54c84a3ea689b0f32a07, type: 2}
+    weight: 1.2
+    maxCount: 2
+    openingCount: 0
+    frontBias: 0.4
+  thinkInterval: {x: 2.5, y: 5}
+  placementSamples: 24
+  maxSlopeDrop: 0.35
+--- !u!4 &2123873781
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2123873778}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2126553579
 GameObject:
   m_ObjectHideFlags: 0
@@ -10881,3 +10973,4 @@ SceneRoots:
   - {fileID: 2097567763}
   - {fileID: 41617669}
   - {fileID: 1070455833}
+  - {fileID: 2123873781}

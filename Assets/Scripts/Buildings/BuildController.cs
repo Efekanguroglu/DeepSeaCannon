@@ -71,48 +71,25 @@ namespace CannonDeepSea.Buildings
         }
 
         /// <summary>Seçili yapıyı denizaltının altına kurmayı dener.</summary>
-        public bool TryBuild()
+public bool TryBuild()
         {
             if (_cooldownTimer > 0f || !TryGetPlacement(out Vector2 position, out _)) return false;
 
             BuildingDefinition definition = Selected;
             if (wallet != null && !wallet.TrySpend(team, definition.cost)) return false;
 
-            Building building = Instantiate(definition.prefab, position, Quaternion.identity);
-            building.Initialize(definition, team, terrain);
+            Building building = BuildPlacement.Spawn(definition, team, position, terrain);
             _cooldownTimer = cooldown;
             Built?.Invoke(building);
             return true;
         }
 
         /// <summary>Yapının konacağı yeri bulur. hasGround: altta zemin var mı; dönüş: kurulabilir mi.</summary>
-        public bool TryGetPlacement(out Vector2 position, out bool hasGround)
+public bool TryGetPlacement(out Vector2 position, out bool hasGround)
         {
-            position = transform.position;
-            hasGround = false;
-
-            BuildingDefinition definition = Selected;
-            if (definition == null || definition.prefab == null || terrain == null) return false;
-            if (!terrain.TryGetGroundBelow(transform.position, maxBuildDepth, out float groundY)) return false;
-
-            hasGround = true;
-            position = new Vector2(transform.position.x, groundY);
-
-            // Takımın etki alanında mı?
-            if (influence != null && !influence.Contains(team, position)) return false;
-
-            // Zemin yeterince düz mü: tabanın iki ucunun altında, en fazla maxSlopeDrop kadar aşağıda zemin olmalı
-            float half = definition.size.x * 0.4f;
-            if (!terrain.IsSolidAt(position + new Vector2(-half, -maxSlopeDrop)) ||
-                !terrain.IsSolidAt(position + new Vector2(half, -maxSlopeDrop))) return false;
-
-            // Yapının gövdesi zemine ya da başka bir yapıya girmesin
-            Vector2 center = position + new Vector2(0f, definition.size.y * 0.5f + 0.02f);
-            if (terrain.IsSolidAt(center)) return false;
-            if (Physics2D.OverlapBox(center, definition.size * 0.92f, 0f, PhysicsLayers.BuildingMask) != null) return false;
-
-            // Yeterli inci var mı?
-            return CanAfford(definition);
+            bool fits = BuildPlacement.TryFind(Selected, team, transform.position, terrain, influence,
+                maxBuildDepth, maxSlopeDrop, out position, out hasGround);
+            return fits && CanAfford(Selected);
         }
     }
 }
