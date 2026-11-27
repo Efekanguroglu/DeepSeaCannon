@@ -38,24 +38,29 @@ namespace CannonDeepSea.Buildings
         public event Action<Building> Built;
 
         public Team Team => team;
+        public bool PlayerControlled { get => playerControlled; set => playerControlled = value; }
         public IReadOnlyList<BuildingDefinition> Slots => slots;
         public int SelectedSlot => _selected;
         public BuildingDefinition Selected => slots.Count > 0 ? slots[Mathf.Clamp(_selected, 0, slots.Count - 1)] : null;
 
-        void Update()
+void Update()
         {
             if (_cooldownTimer > 0f) _cooldownTimer -= Time.deltaTime;
 
-            if (playerControlled)
+            // Yapay zekanın denizaltısında önizleme gösterilmez; o TryBuild()'i doğrudan çağırır
+            if (!playerControlled)
             {
-                int slot = KeyboardInput.SlotPressedThisFrame;
-                if (slot >= 0) Select(slot);
+                if (preview != null) preview.Hide();
+                return;
             }
+
+            int slot = KeyboardInput.SlotPressedThisFrame;
+            if (slot >= 0) Select(slot);
 
             bool valid = TryGetPlacement(out Vector2 position, out bool hasGround);
             if (preview != null) preview.Show(Selected, position, hasGround, valid, transform.position);
 
-            if (playerControlled && KeyboardInput.BuildPressedThisFrame) TryBuild();
+            if (KeyboardInput.BuildPressedThisFrame) TryBuild();
         }
 
         public TeamWallet Wallet => wallet;

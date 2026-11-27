@@ -19,10 +19,15 @@ namespace CannonDeepSea.Core
         {
             int submarine = LayerMask.NameToLayer(Submarine);
             int projectile = LayerMask.NameToLayer(Projectile);
+            int building = LayerMask.NameToLayer(Building);
+            if (submarine < 0) return;
 
             // Denizaltı mermilerden etkilenmez; mermi onun içinden geçer
-            if (submarine >= 0 && projectile >= 0)
-                Physics2D.IgnoreLayerCollision(submarine, projectile, true);
+            if (projectile >= 0) Physics2D.IgnoreLayerCollision(submarine, projectile, true);
+
+            // Denizaltılar birbirine takılmaz, yapıları itip devirmez; yalnızca zemine çarpar
+            Physics2D.IgnoreLayerCollision(submarine, submarine, true);
+            if (building >= 0) Physics2D.IgnoreLayerCollision(submarine, building, true);
         }
     }
 }

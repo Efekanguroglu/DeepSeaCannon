@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0109b8d2a76d940ac8951305be8648a3, type: 3}
+  m_Name: Zorluk_4_CokZor
+  m_EditorClassIdentifier: Assembly-CSharp::CannonDeepSea.AI.AiDifficulty
+  displayName: "\xC7ok Zor"
+  description: "T\xFCm kulelerini ayn\u0131 anda kullan\u0131r. Hata affetmez."
+  initialError: 1.5
+  errorDecay: 0.4
+  scatter: 0.12
+  currentAwareness: 1
+  learnRate: 0.95
+  thinkTime: {x: 0.3, y: 0.8}
+  aimTime: 0.45
+  mustVisitTowerToFire: 0
+  buildPause: {x: 0.8, y: 1.6}
+  repairThreshold: 0.85
+  decisionInterval: 0.3
+  submarineSpeed: 1.3

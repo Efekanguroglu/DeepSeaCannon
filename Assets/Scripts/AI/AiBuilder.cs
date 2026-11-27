@@ -29,8 +29,9 @@ namespace CannonDeepSea.AI
     }
 
     /// <summary>
-    /// Rakibin inşaatçısı. Ara ara düşünür: sıradaki yapıyı seçer, incisi yetene kadar biriktirir,
-    /// sonra etki alanında oyuncuyla aynı kurallara uyan bir yer bulup kurar.
+    /// Rakibin inşaat planlayıcısı: sıradaki yapıyı seçer, incisi yetene kadar biriktirir ve
+    /// etki alanında oyuncuyla aynı kurallara uyan bir yer bulur. Kurmayı kaptan yapar:
+    /// denizaltıyı o yerin üstüne götürüp oyuncunun da kullandığı TryBuild() ile.
     /// </summary>
     public sealed class AiBuilder : MonoBehaviour
     {
@@ -38,67 +39,103 @@ namespace CannonDeepSea.AI
         [SerializeField] DestructibleTerrain terrain;
         [SerializeField] InfluenceMap influence;
         [SerializeField] TeamWallet wallet;
+        [Tooltip("Kaptan çalışınca kendi seçtiği zorluğu buraya verir.")]
+        [SerializeField] AiDifficulty difficulty;
         [SerializeField] List<AiBuildOption> options = new List<AiBuildOption>();
 
-        [Header("Tempo")]
-        [Tooltip("İki karar arası bekleme (sn): en az / en çok.")]
-        [SerializeField] Vector2 thinkInterval = new Vector2(2.5f, 5f);
-
         [Header("Yer seçimi")]
-        [Tooltip("Her kararda denenecek rastgele nokta sayısı.")]
+        [Tooltip("Her yer aramasında denenecek rastgele nokta sayısı.")]
         [SerializeField, Range(4, 64)] int placementSamples = 24;
         [SerializeField, Min(0.05f)] float maxSlopeDrop = BuildPlacement.DefaultMaxSlopeDrop;
         [Tooltip("Yer seçimindeki rastgelelik. Büyürse yapıların cephe/arka tercihi zayıflar.")]
         [SerializeField, Range(0f, 1f)] float placementNoise = 0.3f;
+        [Tooltip("Harita kenarına bu kadar yakın yer seçmez; denizaltı oraya ulaşamaz (birim).")]
+        [SerializeField, Min(0f)] float edgeMargin = 1.2f;
 
         AiBuildOption _plan;
-        float _timer;
-        int _failedPlacements;
+        Vector2 _spot;
+        bool _hasSpot;
+        int _failures;
+        float _pause;
 
+        /// <summary>Kaptan bir siparişi kurduğunda.</summary>
         public event Action<Building> Built;
 
         public Team Team => team;
         public BuildingDefinition Planned => _plan?.definition;
 
+        public void SetDifficulty(AiDifficulty value) => difficulty = value;
+
         void Start()
         {
-            _timer = Random.Range(thinkInterval.x, thinkInterval.y);
+            _pause = Random.Range(0.5f, 1.5f);
         }
 
         void Update()
         {
-            _timer -= Time.deltaTime;
-            if (_timer > 0f) return;
-            _timer = Random.Range(thinkInterval.x, thinkInterval.y);
-            Think();
+            if (_pause > 0f) _pause -= Time.deltaTime;
         }
 
-        /// <summary>Bir karar adımı: plan yoksa seç, para yetiyorsa yer bul ve kur.</summary>
-        public void Think()
+        /// <summary>
+        /// Kaptan sorar: şimdi kurulacak bir şey var mı, nereye? Mola sürüyorsa, inci yetmiyorsa
+        /// ya da uygun yer yoksa false. Yer, yapının taban ortasıdır.
+        /// </summary>
+        public bool TryGetOrder(out BuildingDefinition definition, out Vector2 spot)
         {
-            if (!TryGetHeadquarters(team, out Building home)) return; // kale yoksa maç bitmiştir
+            definition = null;
+            spot = default;
+            if (_pause > 0f) return false;
+            if (!AiQueries.TryGetHeadquarters(team, out Building home)) return false;
 
             if (_plan == null) _plan = ChooseNext();
-            if (_plan == null || _plan.definition == null) return;
+            if (_plan == null || _plan.definition == null) return false;
 
-            // Para yetmiyorsa biriktir; ucuz şeylere kaçıp asıl planı unutmasın
-            if (wallet != null && !wallet.CanAfford(team, _plan.definition.cost)) return;
+            // İnci yetmiyorsa biriktir; ucuz şeylere kaçıp asıl planı unutmasın
+            if (wallet != null && !wallet.CanAfford(team, _plan.definition.cost)) return false;
 
-            if (TryFindSpot(_plan, home, out Vector2 position))
+            if (_hasSpot && !Fits(_plan.definition, _spot)) _hasSpot = false;
+            if (!_hasSpot)
             {
-                if (wallet != null && !wallet.TrySpend(team, _plan.definition.cost)) return;
-                Building building = BuildPlacement.Spawn(_plan.definition, team, position, terrain);
-                _plan = null;
-                _failedPlacements = 0;
-                Built?.Invoke(building);
+                _hasSpot = TryFindSpot(_plan, home, out _spot);
+                if (!_hasSpot)
+                {
+                    CountFailure();
+                    return false;
+                }
             }
-            else if (++_failedPlacements >= 3)
-            {
-                // Bu yapıya uygun yer yok; başka bir şey seç
-                _plan = null;
-                _failedPlacements = 0;
-            }
+
+            definition = _plan.definition;
+            spot = _spot;
+            return true;
         }
+
+        /// <summary>Kaptan bildirir: sipariş kuruldu. Kısa bir moladan sonra sıradakine geçer.</summary>
+        public void OrderCompleted(Building building)
+        {
+            _plan = null;
+            _hasSpot = false;
+            _failures = 0;
+            _pause = difficulty != null ? Random.Range(difficulty.buildPause.x, difficulty.buildPause.y) : 3f;
+            Built?.Invoke(building);
+        }
+
+        /// <summary>Kaptan bildirir: bu yere kurulamadı. Başka yer arar; üç kez olmazsa başka yapı seçer.</summary>
+        public void RejectSpot()
+        {
+            _hasSpot = false;
+            CountFailure();
+        }
+
+        void CountFailure()
+        {
+            if (++_failures < 3) return;
+            _plan = null;
+            _failures = 0;
+        }
+
+        bool Fits(BuildingDefinition definition, Vector2 spot) =>
+            BuildPlacement.TryFind(definition, team, spot + new Vector2(0f, 0.5f), terrain, influence,
+                3f, maxSlopeDrop, out _, out _);
 
         AiBuildOption ChooseNext()
         {
@@ -154,14 +191,11 @@ namespace CannonDeepSea.AI
                 maxX = Mathf.Max(maxX, building.Center.x + building.InfluenceRadius);
             }
             Rect bounds = terrain.WorldBounds;
-            minX = Mathf.Max(minX, bounds.xMin + 0.5f);
-            maxX = Mathf.Min(maxX, bounds.xMax - 0.5f);
+            minX = Mathf.Max(minX, bounds.xMin + edgeMargin);
+            maxX = Mathf.Min(maxX, bounds.xMax - edgeMargin);
             if (minX >= maxX) return false;
 
-            // Cephe yönü: rakibin kalesine doğru
-            float front = TryGetHeadquarters(Opponent(team), out Building enemy)
-                ? Mathf.Sign(enemy.Center.x - home.Center.x)
-                : Mathf.Sign(bounds.center.x - home.Center.x);
+            float front = AiQueries.FrontDirection(team, home);
             float reach = Mathf.Max(1f, Mathf.Max(Mathf.Abs(maxX - home.Center.x), Mathf.Abs(minX - home.Center.x)));
 
             float bestScore = float.MinValue;
@@ -185,22 +219,6 @@ namespace CannonDeepSea.AI
                 }
             }
             return found;
-        }
-
-        static Team Opponent(Team t) => t == Team.Left ? Team.Right : Team.Left;
-
-        static bool TryGetHeadquarters(Team t, out Building headquarters)
-        {
-            foreach (Building building in Building.All)
-            {
-                if (building.Team == t && building.Definition != null && building.Definition.isHeadquarters)
-                {
-                    headquarters = building;
-                    return true;
-                }
-            }
-            headquarters = null;
-            return false;
         }
     }
 }

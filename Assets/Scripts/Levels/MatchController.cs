@@ -8,29 +8,57 @@ using UnityEngine.UI;
 namespace CannonDeepSea.Levels
 {
     /// <summary>
-    /// Maçın akışı: bir takımın karargâhı (Batık Kale) yıkılınca maç biter.
-    /// Sonuç paneli açılır, oyun ağır çekime geçer; R ile yeniden başlar.
+    /// Maçın akışı: hazırlık (zorluk seçimi) → oyun → sonuç.
+    /// Bir takımın karargâhı (Batık Kale) yıkılınca maç biter: sonuç paneli açılır,
+    /// oyun ağır çekime geçer; R ile yeniden başlar.
     /// </summary>
     public sealed class MatchController : MonoBehaviour
     {
-        public enum MatchState { Playing, Won, Lost }
+        public enum MatchState { Preparing, Playing, Won, Lost }
 
         [SerializeField] Team playerTeam = Team.Left;
+
+        [Header("Paneller")]
+        [Tooltip("Maç başlamadan önce gösterilen panel (zorluk seçimi). Boşsa maç hemen başlar.")]
+        [SerializeField] GameObject preMatchPanel;
         [SerializeField] GameObject resultPanel;
         [SerializeField] Text resultTitle;
         [SerializeField] Text resultSubtitle;
+
         [Tooltip("Maç bitince oyunun yavaşlama oranı.")]
         [SerializeField, Range(0f, 1f)] float endTimeScale = 0.25f;
 
         bool _armed;
 
-        public MatchState State { get; private set; } = MatchState.Playing;
+        public MatchState State { get; private set; } = MatchState.Preparing;
+        public event Action Began;
         public event Action<MatchState> Ended;
 
         void Start()
         {
-            Time.timeScale = 1f;
             if (resultPanel != null) resultPanel.SetActive(false);
+
+            if (preMatchPanel != null)
+            {
+                // Seçim yapılana kadar oyun bekler
+                preMatchPanel.SetActive(true);
+                Time.timeScale = 0f;
+            }
+            else
+            {
+                BeginMatch();
+            }
+        }
+
+        /// <summary>Hazırlıktan oyuna geçer; zorluk seçilince çağrılır.</summary>
+        public void BeginMatch()
+        {
+            if (State != MatchState.Preparing) return;
+
+            if (preMatchPanel != null) preMatchPanel.SetActive(false);
+            Time.timeScale = 1f;
+            State = MatchState.Playing;
+            Began?.Invoke();
         }
 
         void Update()
@@ -39,7 +67,7 @@ namespace CannonDeepSea.Levels
             {
                 CheckHeadquarters();
             }
-            else if (KeyboardInput.RestartPressedThisFrame)
+            else if (State != MatchState.Preparing && KeyboardInput.RestartPressedThisFrame)
             {
                 Restart();
             }

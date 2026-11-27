@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c802fbcab89f0499b8d089fecfdd937f, type: 3}
+  m_Name: Zorluklar
+  m_EditorClassIdentifier: Assembly-CSharp::CannonDeepSea.AI.AiDifficultySet
+  levels:
+  - {fileID: 11400000, guid: 157a9701533694cb08050a8fd50023f5, type: 2}
+  - {fileID: 11400000, guid: 6d5b24393f5324ab3ba643de7517776a, type: 2}
+  - {fileID: 11400000, guid: fac50cb5bce12456bb786ec271617239, type: 2}
+  - {fileID: 11400000, guid: 78aae51353b1b4abfad5a3a12c7e16fa, type: 2}

@@ -18,6 +18,30 @@ namespace CannonDeepSea.Combat
         /// <summary>Sahnedeki tüm atıcılar.</summary>
         public static IReadOnlyList<ProjectileLauncher> All => s_all;
 
+        /// <summary>
+        /// Bu noktadaki denizaltının kullanabileceği, takımının en yakın kulesi (yoksa null).
+        /// Aynı anda yalnızca bir kule kullanılır; oyuncu da rakip de bu kurala uyar.
+        /// </summary>
+        public static ProjectileLauncher ClosestOperable(Team team, Vector2 operatorPosition, WeaponReach reach)
+        {
+            ProjectileLauncher best = null;
+            float bestDistance = float.MaxValue;
+            foreach (ProjectileLauncher launcher in s_all)
+            {
+                if (launcher.Team != team) continue;
+                Vector2 origin = launcher.Origin;
+                if (!reach.Contains(operatorPosition, origin)) continue;
+
+                float distance = (origin - operatorPosition).sqrMagnitude;
+                if (distance < bestDistance)
+                {
+                    best = launcher;
+                    bestDistance = distance;
+                }
+            }
+            return best;
+        }
+
         [Header("Bağlantılar")]
         [Tooltip("Boş bırakılırsa sahnedeki savaş alanı kullanılır.")]
         [SerializeField] Battlefield battlefield;

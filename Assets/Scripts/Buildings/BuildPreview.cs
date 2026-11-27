@@ -39,5 +39,13 @@ namespace CannonDeepSea.Buildings
                 guide.endColor = new Color(color.r, color.g, color.b, 0.1f);
             }
         }
+
+/// <summary>Önizlemeyi gizler (örneğin denizaltıyı yapay zeka sürüyorsa).</summary>
+        public void Hide()
+        {
+            if (ghost != null) ghost.enabled = false;
+            if (guide != null) guide.enabled = false;
+        }
+
     }
 }

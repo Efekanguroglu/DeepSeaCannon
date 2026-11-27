@@ -10,36 +10,28 @@ using Random = UnityEngine.Random;
 namespace CannonDeepSea.AI
 {
     /// <summary>
-    /// Rakibin topçusu. Kendi takımının kulelerini kullanır (oyuncunun Fire() yolunun aynısı):
+    /// Rakibin topçusu. Kendi takımının kulelerini oyuncunun Fire() yolunun aynısıyla kullanır:
     /// hedef seçer, namluyu çevirir, ateş eder, merminin düştüğü yere bakıp bir sonraki atışı düzeltir.
-    /// İlk atışlar bilerek biraz dağınıktır; birkaç atışta isabet eder.
+    /// Ne kadar isabetli ve hızlı olduğu zorluk seviyesinden gelir. Zorluk gerektiriyorsa
+    /// yalnızca denizaltısının yanındaki kuleyle ateş eder, tıpkı oyuncu gibi.
     /// </summary>
     public sealed class AiGunner : MonoBehaviour
     {
         [SerializeField] Team team = Team.Right;
         [SerializeField] DestructibleTerrain terrain;
+        [Tooltip("Kaptan çalışınca kendi seçtiği zorluğu buraya verir.")]
+        [SerializeField] AiDifficulty difficulty;
 
-        [Header("Zorluk")]
-        [Tooltip("0: ilk atışlar çok dağınık, 1: neredeyse ilk atışta isabet.")]
-        [SerializeField, Range(0f, 1f)] float accuracy = 0.55f;
-        [Tooltip("En dağınık ilk atışta hedeften sapma (birim).")]
-        [SerializeField, Min(0f)] float maxInitialError = 4f;
-        [Tooltip("Akıntıyı hesaba ne kadar katar. 1'in altında kalırsa farkı atış atış düzeltir.")]
-        [SerializeField, Range(0f, 1f)] float currentAwareness = 0.5f;
-        [Tooltip("Iskanın ne kadarını bir sonraki atışta düzeltir.")]
-        [SerializeField, Range(0f, 1f)] float learnRate = 0.8f;
-        [Tooltip("Harita dışına çıkan atıştan sonra en fazla bu kadar düzeltir (birim).")]
-        [SerializeField, Min(0f)] float maxExpiredCorrection = 3f;
-
-        [Header("Tempo")]
-        [Tooltip("Kule hazır olduktan sonra ateş etmeden önce düşünme süresi (sn): en az / en çok.")]
-        [SerializeField] Vector2 thinkTime = new Vector2(0.8f, 2.2f);
-        [Tooltip("Namluyu hedefe çevirme süresi (sn). Oyuncu atışın geldiğini görebilsin.")]
-        [SerializeField, Min(0f)] float aimTime = 0.7f;
-        [Tooltip("Aynı hedefe en fazla bu kadar atış, sonra hedef değiştirir.")]
-        [SerializeField, Min(1)] int maxShotsPerTarget = 8;
+        [Header("Denizaltı")]
+        [Tooltip("Rakibin denizaltısı. Zorluk gerektiriyorsa yalnızca bunun yanındaki kuleler ateş eder.")]
+        [SerializeField] Transform submarine;
+        [SerializeField] WeaponReach reach = new WeaponReach();
 
         [Header("Nişan")]
+        [Tooltip("Aynı hedefe en fazla bu kadar atış, sonra hedef değiştirir.")]
+        [SerializeField, Min(1)] int maxShotsPerTarget = 8;
+        [Tooltip("Harita dışına çıkan atıştan sonra en fazla bu kadar düzeltir (birim).")]
+        [SerializeField, Min(0f)] float maxExpiredCorrection = 3f;
         [SerializeField, Range(5f, 85f)] float minElevation = 15f;
         [SerializeField, Range(5f, 85f)] float maxElevation = 75f;
         [SerializeField, Range(1f, 15f)] float elevationStep = 5f;
@@ -48,7 +40,7 @@ namespace CannonDeepSea.AI
         {
             public Building Target;
             public float Correction;   // önceki ıskalardan öğrenilen yatay düzeltme
-            public float Error;        // bilerek verilen sapma; her atışta yarıya iner
+            public float Error;        // bilerek verilen sapma; her atışta küçülür
             public int Shots;
             public float Wait;
             public bool Aiming;
@@ -63,6 +55,7 @@ namespace CannonDeepSea.AI
         readonly Dictionary<ProjectileLauncher, Gun> _guns = new Dictionary<ProjectileLauncher, Gun>();
         readonly List<ProjectileLauncher> _gone = new List<ProjectileLauncher>();
         readonly List<Building> _candidates = new List<Building>();
+        readonly Dictionary<Building, float> _scores = new Dictionary<Building, float>();
 
         /// <summary>Her atışta: hangi kule, hangi hedefe.</summary>
         public event Action<ProjectileLauncher, Building> Fired;
@@ -71,18 +64,62 @@ namespace CannonDeepSea.AI
         public event Action<Building, ProjectileOutcome, float> Landed;
 
         public Team Team => team;
+        public AiDifficulty Difficulty => difficulty;
 
-        void Update()
+        /// <summary>Kuleleri kullanmak için denizaltının yanlarına gitmesi gerekiyor mu?</summary>
+        public bool MustVisitTowers => difficulty == null || difficulty.mustVisitTowerToFire;
+
+        public void SetDifficulty(AiDifficulty value) => difficulty = value;
+
+        /// <summary>Bu kule şu an kullanılabilir mi (denizaltı yanında mı)?</summary>
+public bool CanOperate(ProjectileLauncher launcher)
         {
+            if (!MustVisitTowers) return true;
+            return submarine != null && ProjectileLauncher.ClosestOperable(team, submarine.position, reach) == launcher;
+        }
+
+        /// <summary>
+        /// Kaptan için: denizaltının başına geçip kullanabileceği en iyi kule.
+        /// Ateşe hazır ve yakın olan önce gelir.
+        /// </summary>
+        public bool TryGetLauncherToMan(Vector2 from, out ProjectileLauncher best)
+        {
+            best = null;
+            if (!HasEnemyBuilding()) return false;
+
+            float bestScore = float.MaxValue;
+            foreach (ProjectileLauncher launcher in ProjectileLauncher.All)
+            {
+                if (launcher.Team != team || launcher.PlayerControlled || launcher.ProjectileData == null) continue;
+                float score = Vector2.Distance(launcher.Origin, from);
+                if (!launcher.IsReady) score += 6f; // bekleme süresindeki kule biraz geride kalır
+                if (score < bestScore)
+                {
+                    bestScore = score;
+                    best = launcher;
+                }
+            }
+            return best != null;
+        }
+
+void Update()
+        {
+            if (difficulty == null) return;
+
+            // Oyuncu gibi: aynı anda yalnızca denizaltının en yakınındaki tek kule kullanılır
+            ProjectileLauncher operated = MustVisitTowers && submarine != null
+                ? ProjectileLauncher.ClosestOperable(team, submarine.position, reach)
+                : null;
+
             foreach (ProjectileLauncher launcher in ProjectileLauncher.All)
             {
                 if (launcher.Team != team || launcher.PlayerControlled) continue;
-                if (!_guns.TryGetValue(launcher, out Gun gun))
+                Gun gun = GetGun(launcher);
+
+                if (MustVisitTowers && launcher != operated)
                 {
-                    gun = new Gun { Wait = Random.Range(thinkTime.x, thinkTime.y) };
-                    Projectile prefab = launcher.ProjectilePrefab;
-                    if (prefab != null && prefab.TryGetComponent(out Rigidbody2D body)) gun.Mass = body.mass;
-                    _guns.Add(launcher, gun);
+                    gun.Aiming = false; // denizaltı başında değil: bekler
+                    continue;
                 }
                 Tick(launcher, gun);
             }
@@ -93,12 +130,25 @@ namespace CannonDeepSea.AI
             _gone.Clear();
         }
 
+        Gun GetGun(ProjectileLauncher launcher)
+        {
+            if (_guns.TryGetValue(launcher, out Gun gun)) return gun;
+
+            gun = new Gun { Wait = RandomThinkTime() };
+            Projectile prefab = launcher.ProjectilePrefab;
+            if (prefab != null && prefab.TryGetComponent(out Rigidbody2D body)) gun.Mass = body.mass;
+            _guns.Add(launcher, gun);
+            return gun;
+        }
+
+        float RandomThinkTime() => Random.Range(difficulty.thinkTime.x, difficulty.thinkTime.y);
+
         void Tick(ProjectileLauncher launcher, Gun gun)
         {
             if (gun.Aiming)
             {
                 gun.AimTimer += Time.deltaTime;
-                float t = aimTime > 0f ? Mathf.Clamp01(gun.AimTimer / aimTime) : 1f;
+                float t = difficulty.aimTime > 0f ? Mathf.Clamp01(gun.AimTimer / difficulty.aimTime) : 1f;
                 launcher.Aim(Vector3.Slerp(gun.AimFrom, gun.AimTo, Mathf.SmoothStep(0f, 1f, t)));
                 if (t >= 1f) Shoot(launcher, gun);
                 return;
@@ -131,28 +181,32 @@ namespace CannonDeepSea.AI
             if (keep) _candidates.Add(gun.Target);
             AddCandidates(origin, keep ? gun.Target : null);
 
-            Vector2 force = launcher.Battlefield != null ? launcher.Battlefield.CurrentForce * currentAwareness : Vector2.zero;
+            Vector2 force = launcher.Battlefield != null
+                ? launcher.Battlefield.CurrentForce * difficulty.currentAwareness
+                : Vector2.zero;
             Vector2 acceleration = TrajectorySolver.AccelerationFor(launcher.ProjectileData, force, gun.Mass);
 
             foreach (Building target in _candidates)
             {
-                if (target != gun.Target)
-                {
-                    // Yeni hedef: dağınıklık baştan, akıntıdan öğrenilen düzeltme kalsın
-                    gun.Error = maxInitialError * (1f - accuracy);
-                    gun.Shots = 0;
-                }
-
+                // Bilerek verilen sapma (her atışta küçülür) + rastgele dağılım
+                float error = target == gun.Target ? gun.Error : difficulty.initialError;
                 float sign = Random.value < 0.5f ? -1f : 1f;
-                float error = gun.Error * sign * Random.Range(0.6f, 1f);
-                Vector2 aimPoint = target.Center + new Vector2(gun.Correction + error, 0f);
+                float offset = sign * error * Random.Range(0.6f, 1f) + Random.Range(-1f, 1f) * difficulty.scatter;
+
+                Vector2 aimPoint = target.Center + new Vector2(gun.Correction + offset, 0f);
                 float clearance = target.Size.x * 0.5f + 0.6f;
 
                 if (TrajectorySolver.TrySolve(origin, launcher.MuzzleDistance, launcher.MinSpeed, launcher.MaxSpeed,
                         acceleration, aimPoint, terrain, clearance,
                         minElevation, maxElevation, elevationStep, out TrajectorySolver.Shot shot))
                 {
-                    gun.Target = target;
+                    if (target != gun.Target)
+                    {
+                        // Yeni hedef: sapma baştan başlar, akıntıdan öğrenilen düzeltme kalır
+                        gun.Target = target;
+                        gun.Error = difficulty.initialError;
+                        gun.Shots = 0;
+                    }
                     gun.AimTo = shot.Direction;
                     gun.Power = launcher.PowerFor(shot.Speed);
                     gun.AimedX = aimPoint.x;
@@ -166,55 +220,62 @@ namespace CannonDeepSea.AI
         void AddCandidates(Vector2 from, Building skip)
         {
             int start = _candidates.Count;
+            _scores.Clear();
             foreach (Building building in Building.All)
             {
                 if (building.Team == team || building == skip) continue;
+
+                float score = Random.value * 1.5f - Mathf.Abs(building.Center.x - from.x) * 0.06f;
+                if (building.Definition != null && building.Definition.isHeadquarters) score += 3f;
+                if (building.GetComponentInChildren<ProjectileLauncher>() != null) score += 2f;
+                _scores[building] = score;
                 _candidates.Add(building);
             }
+            _candidates.Sort(start, _candidates.Count - start,
+                Comparer<Building>.Create((a, b) => _scores[b].CompareTo(_scores[a])));
+        }
 
-            var scores = new Dictionary<Building, float>();
-            for (int i = start; i < _candidates.Count; i++)
+        bool HasEnemyBuilding()
+        {
+            foreach (Building building in Building.All)
             {
-                Building b = _candidates[i];
-                float score = Random.value * 1.5f - Mathf.Abs(b.Center.x - from.x) * 0.06f;
-                if (b.Definition != null && b.Definition.isHeadquarters) score += 3f;
-                if (b.GetComponentInChildren<ProjectileLauncher>() != null) score += 2f;
-                scores[b] = score;
+                if (building.Team != team) return true;
             }
-            _candidates.Sort(start, _candidates.Count - start, Comparer<Building>.Create((a, b) => scores[b].CompareTo(scores[a])));
+            return false;
         }
 
         void Shoot(ProjectileLauncher launcher, Gun gun)
         {
             gun.Aiming = false;
-            gun.Wait = Random.Range(thinkTime.x, thinkTime.y);
+            gun.Wait = RandomThinkTime();
 
             Building target = gun.Target;
             if (target == null || !launcher.Fire(gun.AimTo, gun.Power, out Projectile projectile)) return;
 
             gun.Shots++;
-            gun.Error *= 0.5f;
+            gun.Error *= difficulty.errorDecay;
             float aimedX = gun.AimedX;
             projectile.Finished += (p, outcome, point) => Learn(gun, target, aimedX, outcome, point);
             Fired?.Invoke(launcher, target);
         }
 
         // Mermi nereye düştü? Model (akıntıyı tam bilmemek vb.) ne kadar yanıldıysa o kadar düzelt.
-void Learn(Gun gun, Building target, float aimedX, ProjectileOutcome outcome, Vector2 point)
+        void Learn(Gun gun, Building target, float aimedX, ProjectileOutcome outcome, Vector2 point)
         {
             float miss = target != null ? point.x - target.Center.x : 0f;
             Landed?.Invoke(target, outcome, miss);
 
             // Kubbe yuttuysa nereye düşeceğini bilemeyiz
-            if (outcome == ProjectileOutcome.Absorbed || target == null || gun.Target != target) return;
+            if (outcome == ProjectileOutcome.Absorbed || target == null || gun.Target != target || difficulty == null) return;
 
             float modelError = point.x - aimedX;
 
             // Harita dışına çıktıysa gerçek ıska daha da büyüktür ama ne kadar olduğunu bilmiyoruz:
             // yönü doğru, büyüklüğü sınırlı bir düzeltme yap
-            if (outcome == ProjectileOutcome.Expired) modelError = Mathf.Clamp(modelError, -maxExpiredCorrection, maxExpiredCorrection);
+            if (outcome == ProjectileOutcome.Expired)
+                modelError = Mathf.Clamp(modelError, -maxExpiredCorrection, maxExpiredCorrection);
 
-            gun.Correction = Mathf.Lerp(gun.Correction, -modelError, learnRate);
+            gun.Correction = Mathf.Lerp(gun.Correction, -modelError, difficulty.learnRate);
         }
     }
 }

@@ -7,27 +7,33 @@ namespace CannonDeepSea.Submarine
     /// <summary>
     /// Denizaltı yakınındaki kendi silah kulesinin kontrolünü alır: oyuncu o kuleyle nişan alıp ateş eder.
     /// Cannon Brawl'daki gibi: hangi kuleyle ateş edeceğini denizaltıyı oraya götürerek seçersin.
+    /// Yalnızca oyuncunun sürdüğü denizaltıda çalışır; rakibin denizaltısını yapay zeka yönetir.
     /// </summary>
     public sealed class WeaponControl : MonoBehaviour
     {
         [SerializeField] Team team = Team.Left;
 
-        [Tooltip("Kulenin yatayda en fazla bu kadar uzağındayken kontrol edilir (birim).")]
-        [SerializeField, Min(0f)] float horizontalRange = 2.2f;
-
-        [Tooltip("Kulenin en fazla bu kadar üstündeyken kontrol edilir (birim).")]
-        [SerializeField, Min(0f)] float verticalRange = 9f;
+        [Tooltip("Bir kuleyi kullanmak için ne kadar yakında olmak gerekir. Rakip de aynı kurala uyar.")]
+        [SerializeField] WeaponReach reach = new WeaponReach();
 
         [Tooltip("Kontrol edilen kulenin çevresindeki işaret.")]
         [SerializeField] Transform marker;
 
+        SubmarineController _submarine;
         ProjectileLauncher _active;
 
         public ProjectileLauncher Active => _active;
 
+        void Awake()
+        {
+            _submarine = GetComponent<SubmarineController>();
+        }
+
         void Update()
         {
-            ProjectileLauncher best = FindClosest();
+            // Denizaltıyı yapay zeka sürüyorsa kuleleri fareye bağlama
+            bool piloted = _submarine == null || _submarine.PlayerControlled;
+            ProjectileLauncher best = piloted ? FindClosest() : null;
             if (best != _active)
             {
                 if (_active != null) _active.PlayerControlled = false;
@@ -52,28 +58,6 @@ namespace CannonDeepSea.Submarine
             _active = null;
         }
 
-        ProjectileLauncher FindClosest()
-        {
-            Vector2 p = transform.position;
-            ProjectileLauncher best = null;
-            float bestDistance = float.MaxValue;
-
-            foreach (ProjectileLauncher launcher in ProjectileLauncher.All)
-            {
-                if (launcher.Team != team) continue;
-                Vector2 origin = launcher.Origin;
-                float dx = Mathf.Abs(origin.x - p.x);
-                float dy = p.y - origin.y;
-                if (dx > horizontalRange || dy < -1f || dy > verticalRange) continue;
-
-                float distance = (origin - p).sqrMagnitude;
-                if (distance < bestDistance)
-                {
-                    best = launcher;
-                    bestDistance = distance;
-                }
-            }
-            return best;
-        }
+ProjectileLauncher FindClosest() => ProjectileLauncher.ClosestOperable(team, transform.position, reach);
     }
 }

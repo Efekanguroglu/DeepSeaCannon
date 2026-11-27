@@ -36,6 +36,9 @@ namespace CannonDeepSea.Submarine
         public Vector2 MoveInput { get => _input; set => _input = Vector2.ClampMagnitude(value, 1f); }
         public Vector2 Velocity => _body.linearVelocity;
 
+        /// <summary>Hız çarpanı (örneğin rakibin zorluk seviyesi için). 1: normal hız.</summary>
+        public float SpeedMultiplier { get; set; } = 1f;
+
         void Awake()
         {
             _body = GetComponent<Rigidbody2D>();
@@ -50,7 +53,7 @@ namespace CannonDeepSea.Submarine
 
         void FixedUpdate()
         {
-            Vector2 target = _input * maxSpeed;
+            Vector2 target = _input * maxSpeed * SpeedMultiplier;
             float rate = _input.sqrMagnitude > 0.01f ? acceleration : deceleration;
             Vector2 velocity = Vector2.MoveTowards(_body.linearVelocity, target, rate * Time.fixedDeltaTime);
             _body.linearVelocity = KeepOnScreen(velocity);
