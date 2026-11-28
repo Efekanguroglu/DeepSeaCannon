@@ -17,4 +17,7 @@ MonoBehaviour:
   damage: 25
   gravityScale: 1
   currentInfluence: 1
+  mass: 1
+  waterDrag: 0.12
+  buoyancy: 0.2
   lifetime: 12

@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8e2c38fb636f14452a73611fff263be7, type: 3}
+  m_Name: Bolge_2_YesilDerinlik
+  m_EditorClassIdentifier: Assembly-CSharp::CannonDeepSea.Meta.RegionData
+  displayName: "Ye\u015Fil Derinlik"
+  subtitle: "Yosunlar ve bat\u0131klar aras\u0131nda."
+  color: {r: 0.4, g: 0.8, b: 0.55, a: 1}
+  maps:
+  - {fileID: 11400000, guid: 804dcfcb4f7f0435b840c7730bd66ea2, type: 2}
+  - {fileID: 11400000, guid: d9b34b5302e244a0990e7f408bb8a444, type: 2}
+  dialogue:
+  - speaker: "Amiral M\xFCrekkep"
+    text: "Yosunlar ak\u0131nt\u0131y\u0131 yutar. Senin at\u0131\u015Flar\u0131n\u0131 da yutacak."
+  - speaker: '{kaptan}'
+    text: "Bat\u0131k Liman bu b\xF6lgede... Eski orta\u011F\u0131m\u0131n gemisi orada yat\u0131yor. Onu sen bat\u0131rd\u0131n."
+  - speaker: "Bay Yenge\xE7"
+    text: "Duygusall\u0131k g\xFCzel ama torpido daha g\xFCzel. Bu arada indirim yok."

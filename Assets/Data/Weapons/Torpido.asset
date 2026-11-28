@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 80f6a1d52945247da8b0c91a484b0257, type: 3}
+  m_Name: Torpido
+  m_EditorClassIdentifier: Assembly-CSharp::CannonDeepSea.Combat.WeaponDefinition
+  displayName: Torpido
+  description: "Temel silah. G\xFC\xE7lendirdik\xE7e daha sert vurur."
+  icon: {fileID: 21300000, guid: 5ba22ec82e5644da8b0a10789c3e1496, type: 3}
+  building: {fileID: 11400000, guid: 1e00b3eb0cccb48499a8ebdb41d88a59, type: 2}
+  unlockCost: 0
+  upgradeCosts: 230000003c000000i
+  damagePerLevel: 0.25

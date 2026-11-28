@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b6c85f04c61524eac97f71785dbb54d2, type: 3}
+  m_Name: YuzenKabarcik
+  m_EditorClassIdentifier: Assembly-CSharp::CannonDeepSea.Buildings.BuildingDefinition
+  displayName: "Y\xFCzen Kabarc\u0131k"
+  prefab: {fileID: 4215538829660491526, guid: fcb07153b75154f18aac9c9dd3507d81, type: 3}
+  cost: 20
+  maxHealth: 50
+  influenceRadius: 4.2
+  size: {x: 0.86, y: 0.9}
+  isHeadquarters: 0
+  tint: {r: 0.62, g: 0.95, b: 1, a: 1}
+  icon: {fileID: 21300000, guid: 98352b905dbeb43ebb47efc7e9b1f25f, type: 3}
+  description: "Suda s\xFCz\xFClen kabarc\u0131k: etki alan\u0131n\u0131 geni\u015Fletir, k\u0131y\u0131dan uza\u011Fa k\xF6pr\xFC kurar."
+  stoneReach: 0
+  unique: 0
+  category: 3
+  floating: 1

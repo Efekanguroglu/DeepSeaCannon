@@ -11,12 +11,27 @@ namespace CannonDeepSea.Combat
     /// Hangi kulenin oyuncu kontrolünde olduğuna denizaltıdaki WeaponControl karar verir.
     /// Fire() herkese açıktır; rakip yapay zeka da aynı metodu kullanacak.
     /// </summary>
-    public sealed class ProjectileLauncher : MonoBehaviour
+    public sealed class ProjectileLauncher : MonoBehaviour, CannonDeepSea.Buildings.IUpgradeHandler
     {
         static readonly List<ProjectileLauncher> s_all = new List<ProjectileLauncher>();
 
         /// <summary>Sahnedeki tüm atıcılar.</summary>
         public static IReadOnlyList<ProjectileLauncher> All => s_all;
+
+        static readonly float[] s_rateScale = { 1f, 1f };
+        static readonly float[] s_rateUntil = { -1f, -1f };
+
+        /// <summary>Takımın kulelerinin dolma süresi çarpanı (kaptan yeteneği etkinken 1'den küçük).</summary>
+        public static float TeamCooldownScale(Team team) => Time.time < s_rateUntil[(int)team] ? s_rateScale[(int)team] : 1f;
+
+        /// <summary>Bir süre takımın tüm kulelerini hızlandırır; dolmakta olanların kalan süresi de kısalır.</summary>
+        public static void BoostTeamFireRate(Team team, float scale, float seconds)
+        {
+            s_rateScale[(int)team] = Mathf.Clamp(scale, 0.05f, 1f);
+            s_rateUntil[(int)team] = Time.time + seconds;
+            foreach (ProjectileLauncher launcher in s_all)
+                if (launcher != null && launcher.Team == team) launcher._cooldownTimer *= s_rateScale[(int)team];
+        }
 
         /// <summary>
         /// Bu noktadaki denizaltının kullanabileceği, takımının en yakın kulesi (yoksa null).
@@ -28,6 +43,7 @@ namespace CannonDeepSea.Combat
             float bestDistance = float.MaxValue;
             foreach (ProjectileLauncher launcher in s_all)
             {
+                if (launcher.IsToppled || launcher.IsStunned) continue; // devrik ya da şoklu kule kullanılamaz
                 if (launcher.Team != team) continue;
                 Vector2 origin = launcher.Origin;
                 if (!reach.Contains(operatorPosition, origin)) continue;
@@ -79,13 +95,41 @@ namespace CannonDeepSea.Combat
         public Team Team => _building != null ? _building.Team : team;
         public Vector2 AimDirection => _aim;
         public float Charge01 => _charge;
-        public bool IsReady => _cooldownTimer <= 0f;
+        /// <summary>Kule devrilmiş mi (yan yatmış kuleler ateş edemez).</summary>
+        public bool IsToppled => _building != null && _building.IsToppled;
+
+        /// <summary>Ateşe hazır mı: bekleme bitti ve kule devrik değil.</summary>
+        public bool IsStunned => _building != null && _building.IsStunned;
+        public bool IsReady => _cooldownTimer <= 0f && (_building == null || (!_building.IsToppled && !_building.IsStunned));
+
+        float _baseCooldown = -1f;
+
+        /// <summary>Yükseltme: her seviye atışlar arası bekleme %20 kısalır.</summary>
+        public void ApplyLevel(int level)
+        {
+            if (_baseCooldown < 0f) _baseCooldown = cooldown;
+            cooldown = _baseCooldown * Mathf.Pow(0.8f, Mathf.Max(0, level - 1));
+        }
         public Vector2 Origin => barrelPivot != null ? (Vector2)barrelPivot.position : (Vector2)transform.position;
         public float MinSpeed => minSpeed;
         public float MaxSpeed => maxSpeed;
         public float MuzzleDistance => muzzleDistance;
+
+        [Tooltip("Nişan biçimi: kavisli (açı + güç), düz (lazer) ya da kendiliğinden (atom).")]
+        [SerializeField] AimMode aimMode = AimMode.Ballistic;
+
+        public AimMode Mode => aimMode;
         public ProjectileData ProjectileData => projectileData;
         public Projectile ProjectilePrefab => projectilePrefab;
+
+        /// <summary>Merminin çıktığı nokta (namlu ağzı).</summary>
+        public Vector2 MuzzlePosition => Muzzle;
+
+        /// <summary>Her atışta: kule ve fırlattığı mermi (geri tepme, ağız efekti bunu dinler).</summary>
+        public event System.Action<ProjectileLauncher, Projectile> Fired;
+
+        /// <summary>Herhangi bir kule ateş edince (ses için).</summary>
+        public static event System.Action<ProjectileLauncher, Projectile> AnyFired;
         public Battlefield Battlefield => battlefield;
 
         /// <summary>Gücün (0–1) karşılık geldiği çıkış hızı.</summary>
@@ -117,6 +161,7 @@ namespace CannonDeepSea.Combat
             _building = GetComponentInParent<Building>();
             if (battlefield == null) battlefield = FindAnyObjectByType<Battlefield>();
             if (Team == Team.Right) _aim = new Vector2(-1f, 1f).normalized;
+            if (aimMode == AimMode.Automatic) _aim = Vector2.up;
         }
 
         void OnEnable() => s_all.Add(this);
@@ -131,8 +176,24 @@ namespace CannonDeepSea.Combat
 
         void HandlePlayerInput()
         {
+            // Atom: nişan yok; tıklayınca fırlar ve kendi başına bir yere düşer
+            if (aimMode == AimMode.Automatic)
+            {
+                _aim = Vector2.up;
+                if (IsReady && PointerInput.PrimaryPressedThisFrame) Fire(Vector2.up, 1f);
+                return;
+            }
+
             Vector2 toPointer = PointerInput.WorldPosition(viewCamera) - Origin;
             if (toPointer.sqrMagnitude > 0.0001f) _aim = toPointer.normalized;
+
+            // Lazer: güç yok, tıklayınca imlecin yönüne
+            if (aimMode == AimMode.Direct)
+            {
+                _charge = 1f;
+                if (IsReady && PointerInput.PrimaryPressedThisFrame) Fire(_aim, 1f);
+                return;
+            }
 
             if (!_charging && IsReady && PointerInput.PrimaryPressedThisFrame)
             {
@@ -162,9 +223,16 @@ public bool Fire(Vector2 direction, float power01) => Fire(direction, power01, o
 
             _aim = direction.normalized;
             projectile = Instantiate(projectilePrefab, Muzzle, Quaternion.identity);
+            if (Arsenal.Instance != null && _building != null)
+            {
+                projectile.DamageMultiplier = Arsenal.Instance.DamageMultiplier(Team, _building.Definition);
+                projectile.Level = Arsenal.Instance.LevelFor(Team, _building.Definition);
+            }
             projectile.Launch(_aim * SpeedFor(power01), projectileData, battlefield, Team);
-            _cooldownTimer = cooldown;
+            _cooldownTimer = cooldown * TeamCooldownScale(Team);
             _charge = 0f;
+            Fired?.Invoke(this, projectile);
+            AnyFired?.Invoke(this, projectile);
             return true;
         }
 

@@ -10,7 +10,7 @@ namespace CannonDeepSea.Levels
     /// <summary>
     /// Maçın akışı: hazırlık (zorluk seçimi) → oyun → sonuç.
     /// Bir takımın karargâhı (Batık Kale) yıkılınca maç biter: sonuç paneli açılır,
-    /// oyun ağır çekime geçer; R ile yeniden başlar.
+    /// oyun ağır çekime geçer; R ile yeniden başlar, M ile menüye döner (MatchRewards).
     /// </summary>
     public sealed class MatchController : MonoBehaviour
     {
@@ -37,6 +37,15 @@ namespace CannonDeepSea.Levels
         void Start()
         {
             if (resultPanel != null) resultPanel.SetActive(false);
+            if (State != MatchState.Preparing) return; // menüden gelen kurulum maçı çoktan başlatmış olabilir
+
+            // Menüden gelindiyse hazırlığı GameSceneSetup yürütür (diyalog ya da doğrudan başlangıç)
+            if (preMatchPanel != null && CannonDeepSea.Meta.MatchSetup.HasSetup)
+            {
+                preMatchPanel.SetActive(false);
+                Time.timeScale = 0f;
+                return;
+            }
 
             if (preMatchPanel != null)
             {

@@ -6,7 +6,7 @@ using UnityEngine.InputSystem;
 namespace CannonDeepSea.Levels
 {
     /// <summary>
-    /// Test aracı: Tab bir sonraki haritaya, Shift+Tab bir öncekine geçer.
+    /// Test aracı: F1 bir sonraki haritaya, Shift+F1 bir öncekine geçer (Tab inşa çarkına ait).
     /// </summary>
     public sealed class DebugMapCycler : MonoBehaviour
     {
@@ -19,10 +19,10 @@ namespace CannonDeepSea.Levels
 
 #if ENABLE_INPUT_SYSTEM
             Keyboard keyboard = Keyboard.current;
-            if (keyboard == null || !keyboard.tabKey.wasPressedThisFrame) return;
+            if (keyboard == null || !keyboard.f1Key.wasPressedThisFrame) return;
             bool backwards = keyboard.shiftKey.isPressed;
 #else
-            if (!Input.GetKeyDown(KeyCode.Tab)) return;
+            if (!Input.GetKeyDown(KeyCode.F1)) return;
             bool backwards = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
 #endif
             Step(backwards ? -1 : 1);

@@ -1,4 +1,5 @@
 using CannonDeepSea.Core;
+using CannonDeepSea.Economy;
 using CannonDeepSea.TerrainSystem;
 using UnityEngine;
 
@@ -28,6 +29,7 @@ namespace CannonDeepSea.Buildings
             hasGround = false;
 
             if (definition == null || definition.prefab == null || terrain == null) return false;
+            if (definition.floating) return TryFindFloating(definition, team, probe, terrain, influence, out position, out hasGround);
             if (!terrain.TryGetGroundBelow(probe, maxDepth, out float groundY)) return false;
 
             hasGround = true;
@@ -46,7 +48,33 @@ namespace CannonDeepSea.Buildings
             if (terrain.IsSolidAt(center)) return false;
             if (Physics2D.OverlapBox(center, definition.size * 0.92f, 0f, PhysicsLayers.BuildingMask) != null) return false;
 
+            // Şamandıra gibi yapılar: erişiminde boşta bir inci taşı olmalı
+            if (definition.stoneReach > 0f && OreStone.FindFree(position, definition.stoneReach, null) == null) return false;
+
             return true;
+        }
+
+        /// <summary>Yüzen yapı: denizaltının biraz altındaki suya kurulur. Zemine ve başka yapıya değmemeli, etki alanında olmalı.</summary>
+        static bool TryFindFloating(BuildingDefinition definition, Team team, Vector2 probe,
+            DestructibleTerrain terrain, InfluenceMap influence, out Vector2 position, out bool hasGround)
+        {
+            Vector2 size = definition.size;
+            Vector2 center = probe + Vector2.down * (0.55f + size.y * 0.5f);
+            position = center - new Vector2(0f, size.y * 0.5f);
+            hasGround = true;
+
+            if (influence != null && !influence.Contains(team, center)) return false;
+            // Gövde ve çevresi suda olmalı (zemine gömülmesin, yere oturmasın)
+            for (int i = 0; i < 8; i++)
+            {
+                float a = i * Mathf.PI / 4f;
+                Vector2 edge = center + new Vector2(Mathf.Cos(a) * (size.x * 0.5f + 0.15f), Mathf.Sin(a) * (size.y * 0.5f + 0.15f));
+                if (terrain.IsSolidAt(edge)) return false;
+            }
+            if (terrain.IsSolidAt(center)) return false;
+            if (Physics2D.OverlapBox(center, size * 0.95f, 0f, PhysicsLayers.BuildingMask) != null) return false;
+            Rect bounds = terrain.WorldBounds;
+            return center.y < bounds.yMax - 1f;
         }
 
         /// <summary>Yapıyı verilen noktaya kurar ve takımına bağlar.</summary>

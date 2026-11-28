@@ -1,0 +1,83 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f7b98026358b048e287cc22748e593c6, type: 3}
+  m_Name: OyunKatalogu
+  m_EditorClassIdentifier: Assembly-CSharp::CannonDeepSea.Meta.GameCatalog
+  regions:
+  - {fileID: 11400000, guid: 43d88c1cd9bb546d68c7ff580568d0b7, type: 2}
+  - {fileID: 11400000, guid: 734780aa6d3ae4308b159248bf48b282, type: 2}
+  - {fileID: 11400000, guid: 48867e4909c6440968e9dac82c0daea2, type: 2}
+  - {fileID: 11400000, guid: 031a91afef3184528bf9724885f5a38b, type: 2}
+  - {fileID: 11400000, guid: a17b72ee5d4e6447eadeccd9179e8f1b, type: 2}
+  captains:
+  - {fileID: 11400000, guid: e1aaf35c5dbd34cf7b41d79675a876dd, type: 2}
+  - {fileID: 11400000, guid: 0e223d91d4766424f9a94ae1b42eba43, type: 2}
+  - {fileID: 11400000, guid: c71e56b5f49f94c5ea10472d8ec6b210, type: 2}
+  skins:
+  - skin: {fileID: 11400000, guid: 9edb1aced66484df883206358fe9ab69, type: 2}
+    price: 0
+  - skin: {fileID: 11400000, guid: 653eb6dd8758047a5851411489d2ac74, type: 2}
+    price: 100
+  - skin: {fileID: 11400000, guid: d7a6a419d8c39411f86a45ad122a56af, type: 2}
+    price: 150
+  - skin: {fileID: 11400000, guid: 341594cdb834b422f8779d0d92292ed7, type: 2}
+    price: 300
+  - skin: {fileID: 11400000, guid: cbda51d1db7084514b1e5eaf24f0929c, type: 2}
+    price: 600
+  maps:
+  - map: {fileID: 11400000, guid: b90d8ccd52bec426fb807fe4fd8fb845, type: 2}
+    price: 0
+  - map: {fileID: 11400000, guid: 1b3365af7269542d3962b92ee43ef7a2, type: 2}
+    price: 0
+  - map: {fileID: 11400000, guid: 804dcfcb4f7f0435b840c7730bd66ea2, type: 2}
+    price: 80
+  - map: {fileID: 11400000, guid: d9b34b5302e244a0990e7f408bb8a444, type: 2}
+    price: 80
+  - map: {fileID: 11400000, guid: e2ad64d8c4f4c45bd8bfe3843be63b4b, type: 2}
+    price: 120
+  - map: {fileID: 11400000, guid: 2497c701377854cdd83fdf715b8ae017, type: 2}
+    price: 120
+  - map: {fileID: 11400000, guid: a7dacfbdf813442d9b53b85fae1e76f7, type: 2}
+    price: 160
+  - map: {fileID: 11400000, guid: 9f2186f42bef54af7818b844479fbb03, type: 2}
+    price: 160
+  - map: {fileID: 11400000, guid: b7f153a47ee4c438c804509ef934ea8a, type: 2}
+    price: 200
+  - map: {fileID: 11400000, guid: dde2dcc5e0d2147d48ed50eae42f0487, type: 2}
+    price: 250
+  strategies:
+  - {fileID: 11400000, guid: 0ab1b2939fc4a41c18b9488244268f54, type: 2}
+  - {fileID: 11400000, guid: 223507b5292de412cbd95a04e5796835, type: 2}
+  - {fileID: 11400000, guid: 1d44cb7bf01c943f2a2fad269d9cac51, type: 2}
+  - {fileID: 11400000, guid: 754ce931ca06943989a164087f874eb1, type: 2}
+  deckPool:
+  - {fileID: 11400000, guid: 04d7c4c465b724218bdcc0154c82b96f, type: 2}
+  - {fileID: 11400000, guid: 5523b1102f94d40aaa905d9d5d3e38b6, type: 2}
+  - {fileID: 11400000, guid: 406dbf0d6d6ba48e2ba6fd76ca8939f6, type: 2}
+  - {fileID: 11400000, guid: aec62a3878393408bb7578230cee8ec0, type: 2}
+  - {fileID: 11400000, guid: 8ec144bd3ace54c84a3ea689b0f32a07, type: 2}
+  - {fileID: 11400000, guid: 08825d6c68b9a4e5aa38b5acbccf444a, type: 2}
+  - {fileID: 11400000, guid: 6686fc0a1f32542cdaae2523977f4ba5, type: 2}
+  - {fileID: 11400000, guid: 1e00b3eb0cccb48499a8ebdb41d88a59, type: 2}
+  - {fileID: 11400000, guid: 6a2f69364219f4bebb3f72cb6505d460, type: 2}
+  - {fileID: 11400000, guid: f8c9e346ade0444af804146de71da6d2, type: 2}
+  - {fileID: 11400000, guid: 7e616e6e769764f97805f1139e79f934, type: 2}
+  - {fileID: 11400000, guid: d5fab2ff1207843c9aac779b735ac121, type: 2}
+  - {fileID: 11400000, guid: ac586ff36741e4aa582c3605221621c4, type: 2}
+  - {fileID: 11400000, guid: 649ec5dea34344209836979fb2489b44, type: 2}
+  - {fileID: 11400000, guid: 8be54eaf508cf4f91b17a7e04c96300c, type: 2}
+  - {fileID: 11400000, guid: 3824f7391c1a74bad8233a9250ef6376, type: 2}
+  deckSize: 8
+  winBase: 40
+  winPerDifficulty: 20
+  firstClearBonus: 50
+  lossReward: 10

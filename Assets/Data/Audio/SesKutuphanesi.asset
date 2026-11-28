@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f453824c473ec47a188ac061bed293be, type: 3}
+  m_Name: SesKutuphanesi
+  m_EditorClassIdentifier: Assembly-CSharp::CannonDeepSea.Audio.SfxLibrary
+  explosionSmall: {fileID: 8300000, guid: 468dd4a64adf34b87a39b6d85057a6f6, type: 3}
+  explosionBig: {fileID: 8300000, guid: 167f9a5ee02564b5490878fa92e80b44, type: 3}
+  fire: {fileID: 8300000, guid: f5f5a970ed73b463bbb4d81a3275dadd, type: 3}
+  parry: {fileID: 8300000, guid: 37f401f8108d94f80b74142964df4706, type: 3}
+  stun: {fileID: 8300000, guid: f3306d1f1dc324eb484f788a761c3a9a, type: 3}
+  buildingDestroyed: {fileID: 8300000, guid: 7d86ce9d6c04b4ea9b4a78ec1765fe3e, type: 3}
+  build: {fileID: 8300000, guid: 5c0fbe70edeed44df9a1e7531fd35b46, type: 3}
+  upgrade: {fileID: 8300000, guid: 7a36dca5148a04b50aee1be64ce88f39, type: 3}
+  purchase: {fileID: 8300000, guid: 75ea77bb1bb664ddaa1bf48375d4d0db, type: 3}
+  pearl: {fileID: 8300000, guid: c9333bbda04f7493c97692dc12e88a01, type: 3}
+  ability: {fileID: 8300000, guid: cd60bcc137ff241028d57b15323af077, type: 3}
+  click: {fileID: 8300000, guid: 1ff7a641e8b1048e9aa1849d4b116883, type: 3}
+  win: {fileID: 8300000, guid: 29cf9a10d33da40deac56c64471a2304, type: 3}
+  lose: {fileID: 8300000, guid: 35937b45fd81344548b51ac44a4861fa, type: 3}
+  menuMusic: {fileID: 8300000, guid: ab1312fda28464068a6033d3ac2ec6b3, type: 3}
+  battleMusic: {fileID: 8300000, guid: c060be3f0ba79487b9d9a9d81505b70c, type: 3}

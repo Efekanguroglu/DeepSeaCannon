@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b6c85f04c61524eac97f71785dbb54d2, type: 3}
+  m_Name: HazineSandigi
+  m_EditorClassIdentifier: Assembly-CSharp::CannonDeepSea.Buildings.BuildingDefinition
+  displayName: "Hazine Sand\u0131\u011F\u0131"
+  prefab: {fileID: 7097219811432728293, guid: e9ed537fc243e41e18347add8128dfad, type: 3}
+  cost: 40
+  maxHealth: 90
+  influenceRadius: 3
+  size: {x: 1, y: 0.75}
+  isHeadquarters: 0
+  tint: {r: 0.8, g: 0.55, b: 0.3, a: 1}
+  icon: {fileID: 21300000, guid: 10d896c4bbaa94538bee7d151f8d0758, type: 3}
+  description: "Durduk\xE7a tak\u0131m\u0131n b\xFCt\xFCn\ninci geliri %25 artar."
+  stoneReach: 0
+  unique: 0
+  category: 0
+  floating: 0

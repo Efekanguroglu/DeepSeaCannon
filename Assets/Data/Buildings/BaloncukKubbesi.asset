@@ -16,7 +16,13 @@ MonoBehaviour:
   prefab: {fileID: 7097219811432728293, guid: a781d3342469748c1bb2859d5356644b, type: 3}
   cost: 30
   maxHealth: 100
-  influenceRadius: 2
+  influenceRadius: 3
   size: {x: 1, y: 0.9}
   isHeadquarters: 0
   tint: {r: 0.55, g: 0.9, b: 1, a: 1}
+  icon: {fileID: 21300000, guid: 0707e45d69d174150bd5a3bbefbcbd65, type: 3}
+  description: "Gelen mermileri yutan\nbir kabarc\u0131k kalkan a\xE7ar."
+  stoneReach: 0
+  unique: 0
+  category: 1
+  floating: 0

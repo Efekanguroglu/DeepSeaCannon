@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b6c85f04c61524eac97f71785dbb54d2, type: 3}
+  m_Name: YengecTopu
+  m_EditorClassIdentifier: Assembly-CSharp::CannonDeepSea.Buildings.BuildingDefinition
+  displayName: "Bombac\u0131 Topu"
+  prefab: {fileID: 7097219811432728293, guid: f6291cb77e4ad42c6ab4799578f8a941, type: 3}
+  cost: 35
+  maxHealth: 110
+  influenceRadius: 3
+  size: {x: 0.9, y: 1.5}
+  isHeadquarters: 0
+  tint: {r: 1, g: 1, b: 1, a: 1}
+  icon: {fileID: 21300000, guid: d6d718d6bbc2b446cb84529ea112491f, type: 3}
+  description: "D\xFC\u015Fen mermiden yenge\xE7 \xE7\u0131kar;\nen yak\u0131n kuleye y\xFCr\xFCy\xFCp patlar."
+  stoneReach: 0
+  unique: 0
+  category: 2
+  floating: 0

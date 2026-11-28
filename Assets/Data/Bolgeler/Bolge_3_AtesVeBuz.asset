@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8e2c38fb636f14452a73611fff263be7, type: 3}
+  m_Name: Bolge_3_AtesVeBuz
+  m_EditorClassIdentifier: Assembly-CSharp::CannonDeepSea.Meta.RegionData
+  displayName: "Ate\u015F ve Buz"
+  subtitle: Kaynayan sudan donan denize.
+  color: {r: 0.95, g: 0.55, b: 0.4, a: 1}
+  maps:
+  - {fileID: 11400000, guid: e2ad64d8c4f4c45bd8bfe3843be63b4b, type: 2}
+  - {fileID: 11400000, guid: 2497c701377854cdd83fdf715b8ae017, type: 2}
+  dialogue:
+  - speaker: '{kaptan}'
+    text: "\xD6nce kaynayan su, sonra buz. Bu deniz bizi s\u0131n\u0131yor."
+  - speaker: "Amiral M\xFCrekkep"
+    text: "S\u0131nam\u0131yor, eliyor. Benim filom iki u\xE7ta da sava\u015Ft\u0131."
+  - speaker: "Bay Yenge\xE7"
+    text: "Volkanik baca kurmay\u0131 unutma. Is\u0131n\u0131rs\u0131n. Rakibin daha \xE7ok \u0131s\u0131n\u0131r."

@@ -16,7 +16,13 @@ MonoBehaviour:
   prefab: {fileID: 7097219811432728293, guid: cf514ac90d2ea49d6acf0c71cff10060, type: 3}
   cost: 25
   maxHealth: 120
-  influenceRadius: 2.2
+  influenceRadius: 3.3
   size: {x: 0.9, y: 1.5}
   isHeadquarters: 0
   tint: {r: 0.36, g: 0.56, b: 0.64, a: 1}
+  icon: {fileID: 21300000, guid: 5ba22ec82e5644da8b0a10789c3e1496, type: 3}
+  description: "Denizalt\u0131n ba\u015F\u0131ndayken ni\u015Fan al\u0131p\ntorpido atars\u0131n."
+  stoneReach: 0
+  unique: 0
+  category: 2
+  floating: 0

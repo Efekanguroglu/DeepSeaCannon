@@ -47,34 +47,8 @@ namespace CannonDeepSea.EditorTools.Maps
                 WriteMap(mapPath, MapLayouts.All[i], preset.Pattern);
 
                 Material terrainMaterial = LoadOrCreateMaterial($"{MaterialFolder}/{file}_Zemin.mat", terrainShader);
-                if (detail != null) terrainMaterial.SetTexture("_DetailTex", detail);
-                terrainMaterial.SetColor("_SurfaceColor", preset.Surface);
-                terrainMaterial.SetColor("_MiddleColor", preset.Middle);
-                terrainMaterial.SetColor("_DeepColor", preset.Deep);
-                terrainMaterial.SetColor("_AccentColor", preset.Accent);
-                terrainMaterial.SetFloat("_AccentMode", preset.Pattern == AccentPattern.Veins ? 1f : 0f);
-                terrainMaterial.SetColor("_OutlineColor", preset.Outline);
-                terrainMaterial.SetColor("_RimColor", preset.Rim);
-                terrainMaterial.SetColor("_ShadowColor", preset.Shadow);
-                EditorUtility.SetDirty(terrainMaterial);
-
                 Material waterMaterial = LoadOrCreateMaterial($"{MaterialFolder}/{file}_Su.mat", waterShader);
-                waterMaterial.SetColor("_ColorTop", preset.WaterTop);
-                waterMaterial.SetColor("_ColorMid", preset.WaterMid);
-                waterMaterial.SetColor("_ColorBottom", preset.WaterBottom);
-                waterMaterial.SetColor("_RayColor", preset.Rays);
-                waterMaterial.SetFloat("_RayStrength", preset.RayStrength);
-                waterMaterial.SetColor("_CausticColor", preset.Caustic);
-                waterMaterial.SetFloat("_CausticStrength", preset.CausticStrength);
-                waterMaterial.SetFloat("_CausticScale", 1.25f);
-                waterMaterial.SetColor("_SwirlColor", preset.Caustic);
-                Vector4 swirl1 = waterMaterial.GetVector("_Swirl1");
-                Vector4 swirl2 = waterMaterial.GetVector("_Swirl2");
-                swirl1.w = preset.SwirlStrength;
-                swirl2.w = preset.SwirlStrength * 0.8f;
-                waterMaterial.SetVector("_Swirl1", swirl1);
-                waterMaterial.SetVector("_Swirl2", swirl2);
-                EditorUtility.SetDirty(waterMaterial);
+                ApplyLook(preset, terrainMaterial, waterMaterial, detail);
 
                 var biome = LoadOrCreate<BiomeData>($"{BiomeFolder}/{file}.asset");
                 biome.displayName = preset.Name;
@@ -98,6 +72,82 @@ namespace CannonDeepSea.EditorTools.Maps
             EditorUtility.SetDirty(catalog);
             AssetDatabase.SaveAssets();
             Debug.Log($"Cannon DeepSea: {catalog.maps.Count} harita hazır.");
+        }
+
+        /// <summary>
+        /// Haritalara dokunmadan yalnızca biyom materyallerinin renk ve ışık ayarlarını yeniler.
+        /// </summary>
+        [MenuItem("Cannon DeepSea/Haritalar/Biyom Görünümlerini Güncelle")]
+        public static void RefreshLooks()
+        {
+            var detail = AssetDatabase.LoadAssetAtPath<Texture2D>(DetailTexturePath);
+            int count = 0;
+            for (int i = 0; i < BiomePresets.All.Length; i++)
+            {
+                BiomePreset preset = BiomePresets.All[i];
+                string file = $"{i + 1:00}_{preset.Slug}";
+                var terrain = AssetDatabase.LoadAssetAtPath<Material>($"{MaterialFolder}/{file}_Zemin.mat");
+                var water = AssetDatabase.LoadAssetAtPath<Material>($"{MaterialFolder}/{file}_Su.mat");
+                if (terrain == null || water == null) continue;
+                ApplyLook(preset, terrain, water, detail);
+                count++;
+            }
+            AssetDatabase.SaveAssets();
+            Debug.Log($"Cannon DeepSea: {count} biyomun görünümü güncellendi.");
+        }
+
+        static void ApplyLook(BiomePreset preset, Material terrain, Material water, Texture2D detail)
+        {
+            Color fog = Color.Lerp(preset.WaterBottom, preset.WaterMid, 0.25f);
+
+            if (detail != null) terrain.SetTexture("_DetailTex", detail);
+            terrain.SetColor("_SurfaceColor", preset.Surface);
+            terrain.SetColor("_MiddleColor", preset.Middle);
+            terrain.SetColor("_DeepColor", preset.Deep);
+            terrain.SetColor("_AccentColor", preset.Accent);
+            terrain.SetFloat("_AccentMode", preset.Pattern == AccentPattern.Veins ? 1f : 0f);
+            terrain.SetColor("_OutlineColor", preset.Outline);
+            terrain.SetFloat("_OutlineWidth", 0.17f);
+            terrain.SetColor("_RimColor", preset.Rim);
+            terrain.SetFloat("_RimStrength", 0.4f);
+            terrain.SetColor("_ShadowColor", preset.Shadow);
+            terrain.SetFloat("_ShadowStrength", 0.6f);
+            terrain.SetFloat("_DetailStrength", 0.06f);
+            terrain.SetFloat("_GrainStrength", 0.12f);
+            terrain.SetFloat("_StrataStrength", 0.55f);
+            terrain.SetFloat("_PebbleStrength", 0.8f);
+            terrain.SetColor("_CausticColor", preset.Caustic);
+            terrain.SetFloat("_CausticStrength", preset.CausticStrength * 0.9f);
+            terrain.SetColor("_FogColor", fog);
+            terrain.SetFloat("_FogStrength", 0.42f);
+            terrain.SetFloat("_FogTopY", 13f);
+            terrain.SetFloat("_FogBottomY", -3f);
+            EditorUtility.SetDirty(terrain);
+
+            water.SetColor("_ColorTop", preset.WaterTop);
+            water.SetColor("_ColorMid", preset.WaterMid);
+            water.SetColor("_ColorBottom", preset.WaterBottom);
+            water.SetFloat("_BandSoftness", 0.2f);
+            water.SetFloat("_BandTop", 0.74f);
+            water.SetColor("_RayColor", preset.Rays);
+            water.SetFloat("_RayStrength", preset.RayStrength);
+            water.SetColor("_CausticColor", preset.Caustic);
+            water.SetFloat("_CausticStrength", preset.CausticStrength);
+            water.SetFloat("_CausticScale", 1.25f);
+            water.SetColor("_SwirlColor", preset.Caustic);
+            water.SetFloat("_SwirlTurns", 2.5f);
+            water.SetFloat("_SwirlSpeed", 0.01f);
+            water.SetFloat("_BrushStrength", 0.07f);
+            water.SetColor("_SilhouetteColor", Color.Lerp(preset.WaterBottom, preset.Outline, 0.35f));
+            water.SetFloat("_SilhouetteStrength", 0.5f);
+            water.SetFloat("_KelpDensity", preset.KelpDensity);
+            Vector4 swirl1 = water.GetVector("_Swirl1");
+            Vector4 swirl2 = water.GetVector("_Swirl2");
+            swirl1.w = preset.SwirlStrength;
+            swirl2.w = preset.SwirlStrength * 0.8f;
+            water.SetVector("_Swirl1", swirl1);
+            water.SetVector("_Swirl2", swirl2);
+            EditorUtility.SetDirty(water);
         }
 
         /// <summary>

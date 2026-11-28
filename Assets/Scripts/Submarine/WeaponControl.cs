@@ -24,6 +24,9 @@ namespace CannonDeepSea.Submarine
 
         public ProjectileLauncher Active => _active;
 
+        /// <summary>Denizaltı başka bir işle meşgulken (onarım) kule kullanılamaz; onarım bileşeni ayarlar.</summary>
+        public bool Locked { get; set; }
+
         void Awake()
         {
             _submarine = GetComponent<SubmarineController>();
@@ -32,7 +35,8 @@ namespace CannonDeepSea.Submarine
         void Update()
         {
             // Denizaltıyı yapay zeka sürüyorsa kuleleri fareye bağlama
-            bool piloted = _submarine == null || _submarine.PlayerControlled;
+            // Onarımla meşgulken kule bırakılır: tek denizaltı, tek iş
+            bool piloted = (_submarine == null || (_submarine.PlayerControlled && !_submarine.IsStunned)) && !Locked && !UiFocus.Captured;
             ProjectileLauncher best = piloted ? FindClosest() : null;
             if (best != _active)
             {

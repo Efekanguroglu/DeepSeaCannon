@@ -8,7 +8,7 @@ namespace CannonDeepSea.Buildings
     /// Her yuttuğu mermi enerjisini azaltır; enerji biterse kubbe söner, yeterince dolunca geri gelir.
     /// </summary>
     [RequireComponent(typeof(CircleCollider2D))]
-    public sealed class ShieldDome : MonoBehaviour
+    public sealed class ShieldDome : MonoBehaviour, IUpgradeHandler
     {
         [SerializeField, Min(1f)] float maxEnergy = 100f;
         [SerializeField, Min(0f)] float regenPerSecond = 12f;
@@ -36,20 +36,75 @@ namespace CannonDeepSea.Buildings
         public bool IsUp => _up;
         public float Energy01 => _energy / maxEnergy;
 
+        float _boostLeft;
+        float _boostScale = 1f;
+        float _scale = 1f;
+        Vector3 _baseScale = Vector3.one;
+
+        /// <summary>Denizaltı güçlendirdi mi (büyümüş ve dolu)?</summary>
+        public bool IsBoosted => _boostLeft > 0f;
+        public float BoostLeft => _boostLeft;
+
+        /// <summary>Kubbeyi bir süre büyütür, enerjisini doldurur; sönmüşse hemen geri getirir.</summary>
+        public void Boost(float duration, float radiusScale)
+        {
+            _boostLeft = Mathf.Max(_boostLeft, duration);
+            _boostScale = Mathf.Max(1f, radiusScale);
+            _energy = maxEnergy;
+            _sinceHit = regenDelay;
+            _flash = 1f;
+            if (!_up) SetUp(true);
+        }
+
+        float _baseMaxEnergy = -1f;
+        float _baseRegen;
+
+        /// <summary>Yükseltme: her seviye kalkan enerjisi %40, dolma hızı %30 artar.</summary>
+        public void ApplyLevel(int level)
+        {
+            if (_baseMaxEnergy < 0f)
+            {
+                _baseMaxEnergy = maxEnergy;
+                _baseRegen = regenPerSecond;
+            }
+            int extra = Mathf.Max(0, level - 1);
+            float before = maxEnergy;
+            maxEnergy = _baseMaxEnergy * (1f + 0.4f * extra);
+            regenPerSecond = _baseRegen * (1f + 0.3f * extra);
+            _energy += maxEnergy - before;
+        }
+
         void Awake()
         {
             _collider = GetComponent<CircleCollider2D>();
             _collider.isTrigger = true;
             _owner = GetComponentInParent<Building>();
             _energy = maxEnergy;
+            _baseScale = transform.localScale;
             BuildRim();
         }
 
         void Update()
         {
+            // Şoklu kubbe söner ve şok bitene kadar dolmaz
+            if (_owner != null && _owner.IsStunned)
+            {
+                if (_up) { _energy = 0f; SetUp(false); }
+                _sinceHit = 0f;
+                return;
+            }
+
             _sinceHit += Time.deltaTime;
             if (_sinceHit >= regenDelay) _energy = Mathf.Min(maxEnergy, _energy + regenPerSecond * Time.deltaTime);
             if (!_up && _energy >= maxEnergy * restoreThreshold) SetUp(true);
+
+            if (_boostLeft > 0f) _boostLeft -= Time.deltaTime;
+            float targetScale = _boostLeft > 0f ? _boostScale : 1f;
+            if (!Mathf.Approximately(_scale, targetScale))
+            {
+                _scale = Mathf.MoveTowards(_scale, targetScale, Time.deltaTime * 1.6f);
+                transform.localScale = _baseScale * _scale;
+            }
 
             _flash = Mathf.Max(0f, _flash - Time.deltaTime * 4f);
             float strength = 0.4f + 0.6f * Energy01;

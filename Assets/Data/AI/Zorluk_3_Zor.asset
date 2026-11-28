@@ -26,3 +26,4 @@ MonoBehaviour:
   repairThreshold: 0.75
   decisionInterval: 0.45
   submarineSpeed: 1.15
+  parryChance: 0.35

@@ -24,6 +24,9 @@ namespace CannonDeepSea.Levels
 
         void Awake()
         {
+            // Menüden bir harita seçildiyse o yüklenir
+            if (CannonDeepSea.Meta.MatchSetup.Map != null) map = CannonDeepSea.Meta.MatchSetup.Map;
+
             // Zemini yeniden kurma: DestructibleTerrain kendi Awake'inde kuracak.
             Apply(rebuildTerrain: false);
         }

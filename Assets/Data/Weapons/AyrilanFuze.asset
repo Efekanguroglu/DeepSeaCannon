@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 80f6a1d52945247da8b0c91a484b0257, type: 3}
+  m_Name: AyrilanFuze
+  m_EditorClassIdentifier: Assembly-CSharp::CannonDeepSea.Combat.WeaponDefinition
+  displayName: "Ayr\u0131lan F\xFCze"
+  description: "Tepede 5\u20136 f\xFCzeci\u011Fe ayr\u0131l\u0131r. Her seviye\nbir par\xE7a ve hasar ekler."
+  icon: {fileID: 21300000, guid: 67017600ed73443618e8b868676ae383, type: 3}
+  building: {fileID: 11400000, guid: 6a2f69364219f4bebb3f72cb6505d460, type: 2}
+  unlockCost: 60
+  upgradeCosts: 2d00000046000000i
+  damagePerLevel: 0.25

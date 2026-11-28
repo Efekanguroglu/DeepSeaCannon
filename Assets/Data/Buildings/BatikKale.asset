@@ -16,7 +16,13 @@ MonoBehaviour:
   prefab: {fileID: 6189139101506754253, guid: eaaf2176ac392430ba6137952a7f608a, type: 3}
   cost: 0
   maxHealth: 400
-  influenceRadius: 5
+  influenceRadius: 6
   size: {x: 2.6, y: 1.5}
   isHeadquarters: 1
   tint: {r: 0.62, g: 0.42, b: 0.3, a: 1}
+  icon: {fileID: 21300000, guid: fa3b2877da97346c78b650153241dda0, type: 3}
+  description: 
+  stoneReach: 0
+  unique: 0
+  category: 3
+  floating: 0

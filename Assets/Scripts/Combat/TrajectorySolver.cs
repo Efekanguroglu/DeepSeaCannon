@@ -30,7 +30,7 @@ namespace CannonDeepSea.Combat
         /// <summary>Merminin ivmesi: yerçekimi × gravityScale + akıntı kuvveti × etki ÷ kütle.</summary>
         public static Vector2 AccelerationFor(ProjectileData data, Vector2 currentForce, float mass)
         {
-            return Physics2D.gravity * data.gravityScale
+            return Physics2D.gravity * data.EffectiveGravity
                  + currentForce * data.currentInfluence / Mathf.Max(0.0001f, mass);
         }
 
@@ -43,7 +43,7 @@ namespace CannonDeepSea.Combat
         public static bool HeightAtX(
             Vector2 start, Vector2 velocity, Vector2 acceleration, float targetX,
             DestructibleTerrain terrain, float clearance,
-            out float height, out bool blocked)
+            out float height, out bool blocked, float drag = 0f)
         {
             height = float.NegativeInfinity;
             blocked = false;
@@ -58,6 +58,7 @@ namespace CannonDeepSea.Combat
             {
                 // Box2D ile aynı sıra: önce hız, sonra konum
                 v += acceleration * dt;
+                if (drag > 0f) v *= 1f / (1f + dt * drag); // suyun direnci (Box2D ile aynı biçim)
                 Vector2 next = p + v * dt;
 
                 if ((next.x - targetX) * side >= 0f)
@@ -89,7 +90,7 @@ namespace CannonDeepSea.Combat
             Vector2 origin, float muzzleDistance, float minSpeed, float maxSpeed,
             Vector2 acceleration, Vector2 target, DestructibleTerrain terrain, float clearance,
             float minElevation, float maxElevation, float elevationStep,
-            out Shot shot)
+            out Shot shot, float drag = 0f)
         {
             shot = default;
             float side = target.x >= origin.x ? 1f : -1f;
@@ -101,9 +102,9 @@ namespace CannonDeepSea.Combat
                 Vector2 direction = new Vector2(Mathf.Cos(rad) * side, Mathf.Sin(rad));
                 Vector2 start = origin + direction * muzzleDistance;
 
-                if (!TrySolveSpeed(start, direction, minSpeed, maxSpeed, acceleration, target, out float speed)) continue;
+                if (!TrySolveSpeed(start, direction, minSpeed, maxSpeed, acceleration, target, drag, out float speed)) continue;
 
-                HeightAtX(start, direction * speed, acceleration, target.x, terrain, clearance, out _, out bool blocked);
+                HeightAtX(start, direction * speed, acceleration, target.x, terrain, clearance, out _, out bool blocked, drag);
                 if (blocked) continue;
 
                 shot = new Shot(direction, speed, elevation);
@@ -115,27 +116,27 @@ namespace CannonDeepSea.Combat
         // Iska = hedefin x'indeki yükseklik − hedefin yüksekliği. Hız arttıkça büyür, sıfır noktasını ikiye bölerek bulur.
         static bool TrySolveSpeed(
             Vector2 start, Vector2 direction, float minSpeed, float maxSpeed,
-            Vector2 acceleration, Vector2 target, out float speed)
+            Vector2 acceleration, Vector2 target, float drag, out float speed)
         {
             speed = 0f;
             float lo = minSpeed, hi = maxSpeed;
 
-            if (Miss(start, direction, hi, acceleration, target) < 0f) return false; // en güçlü atış bile yetişmiyor
-            if (Miss(start, direction, lo, acceleration, target) > 0f) return false; // en zayıf atış bile aşıyor
+            if (Miss(start, direction, hi, acceleration, target, drag) < 0f) return false; // en güçlü atış bile yetişmiyor
+            if (Miss(start, direction, lo, acceleration, target, drag) > 0f) return false; // en zayıf atış bile aşıyor
 
             for (int i = 0; i < SpeedIterations; i++)
             {
                 float mid = (lo + hi) * 0.5f;
-                if (Miss(start, direction, mid, acceleration, target) < 0f) lo = mid;
+                if (Miss(start, direction, mid, acceleration, target, drag) < 0f) lo = mid;
                 else hi = mid;
             }
             speed = (lo + hi) * 0.5f;
             return true;
         }
 
-        static float Miss(Vector2 start, Vector2 direction, float speed, Vector2 acceleration, Vector2 target)
+        static float Miss(Vector2 start, Vector2 direction, float speed, Vector2 acceleration, Vector2 target, float drag)
         {
-            if (!HeightAtX(start, direction * speed, acceleration, target.x, null, 0f, out float height, out _))
+            if (!HeightAtX(start, direction * speed, acceleration, target.x, null, 0f, out float height, out _, drag))
                 return float.NegativeInfinity;
             return height - target.y;
         }

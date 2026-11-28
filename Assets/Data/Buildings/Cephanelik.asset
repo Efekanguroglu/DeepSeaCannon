@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b6c85f04c61524eac97f71785dbb54d2, type: 3}
+  m_Name: Cephanelik
+  m_EditorClassIdentifier: Assembly-CSharp::CannonDeepSea.Buildings.BuildingDefinition
+  displayName: Cephanelik
+  prefab: {fileID: 7097219811432728293, guid: c5383a29d946948b59aadbc6d5265cef, type: 3}
+  cost: 40
+  maxHealth: 160
+  influenceRadius: 3.7
+  size: {x: 1.4, y: 1.1}
+  isHeadquarters: 0
+  tint: {r: 0.6, g: 0.45, b: 0.7, a: 1}
+  icon: {fileID: 21300000, guid: e3b562198d5d945a1a3063e61b7326f2, type: 3}
+  description: "Bay Yenge\xE7'in d\xFCkk\xE2n\u0131. \xDCst\xFCndeyken C: destedeki silahlar\u0131 g\xFC\xE7lendir."
+  stoneReach: 0
+  unique: 1
+  category: 3
+  floating: 0

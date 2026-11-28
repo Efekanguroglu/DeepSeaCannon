@@ -9,7 +9,7 @@ namespace CannonDeepSea.Submarine
     /// MoveInput herkese açıktır; rakip yapay zeka da aynı yolu kullanacak.
     /// </summary>
     [RequireComponent(typeof(Rigidbody2D))]
-    public sealed class SubmarineController : MonoBehaviour
+    public sealed class SubmarineController : MonoBehaviour, IKnockback
     {
         [SerializeField] bool playerControlled = true;
 
@@ -39,6 +39,31 @@ namespace CannonDeepSea.Submarine
         /// <summary>Hız çarpanı (örneğin rakibin zorluk seviyesi için). 1: normal hız.</summary>
         public float SpeedMultiplier { get; set; } = 1f;
 
+        [Header("Savrulma")]
+        [Tooltip("Patlamanın verdiği savrulma hızının çarpanı.")]
+        [SerializeField, Min(0f)] float knockbackScale = 3f;
+        [Tooltip("Savrulmanın sönme hızı (1/sn).")]
+        [SerializeField, Min(0.1f)] float knockbackDecay = 2.5f;
+
+        Vector2 _knock;
+
+        float _stunnedUntil = -1f;
+
+        /// <summary>Şoklu denizaltı (denizanası) bir süre yüzemez, ateş edemez, inşa edemez.</summary>
+        public bool IsStunned => Time.time < _stunnedUntil;
+        public float StunLeft => Mathf.Max(0f, _stunnedUntil - Time.time);
+        public event System.Action<float> Stunned;
+
+        public void Stun(float seconds)
+        {
+            if (seconds <= 0f) return;
+            _stunnedUntil = Mathf.Max(_stunnedUntil, Time.time + seconds);
+            Stunned?.Invoke(seconds);
+        }
+
+        /// <summary>Patlama savurması: denetimden bağımsız, zamanla sönen ek hız.</summary>
+        public void Knock(Vector2 velocity) => _knock += velocity * knockbackScale;
+
         void Awake()
         {
             _body = GetComponent<Rigidbody2D>();
@@ -53,10 +78,15 @@ namespace CannonDeepSea.Submarine
 
         void FixedUpdate()
         {
-            Vector2 target = _input * maxSpeed * SpeedMultiplier;
-            float rate = _input.sqrMagnitude > 0.01f ? acceleration : deceleration;
-            Vector2 velocity = Vector2.MoveTowards(_body.linearVelocity, target, rate * Time.fixedDeltaTime);
-            _body.linearVelocity = KeepOnScreen(velocity);
+            Vector2 input = IsStunned ? Vector2.zero : _input;
+            Vector2 target = input * maxSpeed * SpeedMultiplier;
+            float rate = input.sqrMagnitude > 0.01f ? acceleration : deceleration;
+            // Savrulma ayrı tutulur ki denetim onu hemen silmesin
+            Vector2 controlled = _body.linearVelocity - _knock;
+            Vector2 velocity = Vector2.MoveTowards(controlled, target, rate * Time.fixedDeltaTime);
+            _knock *= Mathf.Exp(-knockbackDecay * Time.fixedDeltaTime);
+            if (_knock.sqrMagnitude < 0.0004f) _knock = Vector2.zero;
+            _body.linearVelocity = KeepOnScreen(velocity + _knock);
         }
 
         Vector2 KeepOnScreen(Vector2 velocity)

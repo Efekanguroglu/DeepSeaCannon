@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8e2c38fb636f14452a73611fff263be7, type: 3}
+  m_Name: Bolge_1_SigSular
+  m_EditorClassIdentifier: Assembly-CSharp::CannonDeepSea.Meta.RegionData
+  displayName: "S\u0131\u011F Sular"
+  subtitle: "Yolculuk lag\xFCnde ba\u015Fl\u0131yor."
+  color: {r: 0.45, g: 0.85, b: 0.95, a: 1}
+  maps:
+  - {fileID: 11400000, guid: b90d8ccd52bec426fb807fe4fd8fb845, type: 2}
+  - {fileID: 11400000, guid: 1b3365af7269542d3962b92ee43ef7a2, type: 2}
+  dialogue:
+  - speaker: "Bay Yenge\xE7"
+    text: "Ho\u015F geldin kaptan! S\u0131\u011F sularda bile mermiler derinden gelir. Bende her \xE7e\u015Fidi var, incin olsun yeter."
+  - speaker: "Amiral M\xFCrekkep"
+    text: "Bir yavru kaptan daha. \u0130nci Resifi'ni mi ar\u0131yorsun? \xD6nce benim lag\xFCn\xFCmden sa\u011F \xE7\u0131k."
+  - speaker: '{kaptan}'
+    text: "Resif efsane de\u011Fil, Amiral. Sen de yolumda duramayacaks\u0131n."

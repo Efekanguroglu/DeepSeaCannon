@@ -10,6 +10,9 @@ namespace CannonDeepSea.Combat
         Absorbed,
 
         /// <summary>Ömrü doldu ya da harita dışına çıktı.</summary>
-        Expired
+        Expired,
+
+        /// <summary>Rakip denizaltı savuşturdu; mermi artık onun.</summary>
+        Parried
     }
 }

@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 80f6a1d52945247da8b0c91a484b0257, type: 3}
+  m_Name: BalonBaligiMayini
+  m_EditorClassIdentifier: Assembly-CSharp::CannonDeepSea.Combat.WeaponDefinition
+  displayName: "Balon Bal\u0131\u011F\u0131 May\u0131n\u0131"
+  description: "Ak\u0131nt\u0131yla s\xFCz\xFCl\xFCr; d\xFC\u015Fmana yakla\u015F\u0131nca\n\u015Fi\u015Fip her y\xF6ne diken sa\xE7ar."
+  icon: {fileID: 21300000, guid: 847c148d69e1b44dbb34ebdca994bfd1, type: 3}
+  building: {fileID: 11400000, guid: ac586ff36741e4aa582c3605221621c4, type: 2}
+  unlockCost: 55
+  upgradeCosts: 2800000041000000i
+  damagePerLevel: 0.25

@@ -50,5 +50,9 @@ namespace CannonDeepSea.AI
 
         [Tooltip("Denizaltısının hız çarpanı.")]
         [Min(0.1f)] public float submarineSpeed = 1f;
+
+        [Header("Savunma")]
+        [Tooltip("Denizaltısına yakın gelen düşman mermisini savuşturma olasılığı (her mermi için bir kez).")]
+        [Range(0f, 1f)] public float parryChance = 0.2f;
     }
 }

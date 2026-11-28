@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using CannonDeepSea.Combat;
 using CannonDeepSea.Core;
 using CannonDeepSea.Economy;
 using CannonDeepSea.TerrainSystem;
@@ -37,8 +38,20 @@ namespace CannonDeepSea.Buildings
         public event Action<int> SelectionChanged;
         public event Action<Building> Built;
 
+        /// <summary>Herhangi bir denizaltı bir yapı kurunca (ses ve efektler için).</summary>
+        public static event Action<Building> AnyBuilt;
+
         public Team Team => team;
         public bool PlayerControlled { get => playerControlled; set => playerControlled = value; }
+
+        /// <summary>Denizaltı başka bir işle meşgulken (onarım) inşa kapalıdır; onarım bileşeni ayarlar.</summary>
+        public bool Locked { get; set; }
+
+        /// <summary>Sayı tuşunun hangi yuvayı seçeceği (alt çubuk kategoriye göre ayarlar). Boşsa tuş = yuva sırası.</summary>
+        public System.Func<int, int> SlotKeyMap { get; set; }
+
+        CannonDeepSea.Submarine.SubmarineController _sub;
+        bool SubStunned => (_sub != null ? _sub : (_sub = GetComponent<CannonDeepSea.Submarine.SubmarineController>())) != null && _sub.IsStunned;
         public IReadOnlyList<BuildingDefinition> Slots => slots;
         public int SelectedSlot => _selected;
         public BuildingDefinition Selected => slots.Count > 0 ? slots[Mathf.Clamp(_selected, 0, slots.Count - 1)] : null;
@@ -55,7 +68,13 @@ void Update()
             }
 
             int slot = KeyboardInput.SlotPressedThisFrame;
-            if (slot >= 0) Select(slot);
+            if (slot >= 0) Select(SlotKeyMap != null ? SlotKeyMap(slot) : slot);
+
+            if (Locked || UiFocus.Captured || SubStunned)
+            {
+                if (preview != null) preview.Hide();
+                return;
+            }
 
             bool valid = TryGetPlacement(out Vector2 position, out bool hasGround);
             if (preview != null) preview.Show(Selected, position, hasGround, valid, transform.position);
@@ -66,7 +85,44 @@ void Update()
         public TeamWallet Wallet => wallet;
 
         public bool CanAfford(BuildingDefinition definition) =>
-            definition != null && (wallet == null || wallet.CanAfford(team, definition.cost));
+            definition != null && IsAvailable(definition) && (wallet == null || wallet.CanAfford(team, definition.cost));
+
+        /// <summary>Yapı şu an kurulabilir türde mi: silah kulesiyse silahı açılmış, tekse henüz kurulmamış olmalı.</summary>
+        public bool IsAvailable(BuildingDefinition definition)
+        {
+            if (definition == null) return false;
+            if (Arsenal.Instance != null && !Arsenal.Instance.CanBuild(team, definition)) return false;
+            if (definition.unique)
+            {
+                foreach (Building building in Building.All)
+                {
+                    if (building.Team == team && building.Definition == definition) return false;
+                }
+            }
+            return true;
+        }
+
+        /// <summary>
+        /// Kurulabilecek yapıları desteyle sınırlar (Hazırlık ekranı). Sıra mevcut yuvaların sırasıdır;
+        /// destede olup yuvalarda olmayanlar sona eklenir.
+        /// </summary>
+        public void UseSlots(IReadOnlyCollection<BuildingDefinition> deck)
+        {
+            if (deck == null || deck.Count == 0) return;
+            var kept = new List<BuildingDefinition>();
+            foreach (BuildingDefinition d in slots) if (d != null && Contains(deck, d)) kept.Add(d);
+            foreach (BuildingDefinition d in deck) if (d != null && !kept.Contains(d)) kept.Add(d);
+            if (kept.Count == 0) return;
+            slots = kept;
+            _selected = 0;
+            SelectionChanged?.Invoke(_selected);
+        }
+
+        static bool Contains(IReadOnlyCollection<BuildingDefinition> list, BuildingDefinition d)
+        {
+            foreach (BuildingDefinition x in list) if (x == d) return true;
+            return false;
+        }
 
         public void Select(int index)
         {
@@ -78,7 +134,7 @@ void Update()
         /// <summary>Seçili yapıyı denizaltının altına kurmayı dener.</summary>
 public bool TryBuild()
         {
-            if (_cooldownTimer > 0f || !TryGetPlacement(out Vector2 position, out _)) return false;
+            if (Locked || SubStunned || _cooldownTimer > 0f || !TryGetPlacement(out Vector2 position, out _)) return false;
 
             BuildingDefinition definition = Selected;
             if (wallet != null && !wallet.TrySpend(team, definition.cost)) return false;
@@ -86,6 +142,7 @@ public bool TryBuild()
             Building building = BuildPlacement.Spawn(definition, team, position, terrain);
             _cooldownTimer = cooldown;
             Built?.Invoke(building);
+            AnyBuilt?.Invoke(building);
             return true;
         }
 

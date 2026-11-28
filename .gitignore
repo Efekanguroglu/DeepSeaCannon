@@ -45,3 +45,6 @@ crashlytics-build.properties
 
 # macOS
 .DS_Store
+
+# Ekran görüntüleri (yerel)
+/Captures/

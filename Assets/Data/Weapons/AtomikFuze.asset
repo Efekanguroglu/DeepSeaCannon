@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 80f6a1d52945247da8b0c91a484b0257, type: 3}
+  m_Name: AtomikFuze
+  m_EditorClassIdentifier: Assembly-CSharp::CannonDeepSea.Combat.WeaponDefinition
+  displayName: "Atomik F\xFCze"
+  description: "\xC7ok g\xFC\xE7l\xFC, \xE7ok geni\u015F, \xE7ok pahal\u0131.\nNereye d\xFC\u015Fece\u011Fi kontrol edilemez!"
+  icon: {fileID: 21300000, guid: 6bf4798213876485d96865d7885371e0, type: 3}
+  building: {fileID: 11400000, guid: 3824f7391c1a74bad8233a9250ef6376, type: 2}
+  unlockCost: 150
+  upgradeCosts: 6400000096000000i
+  damagePerLevel: 0.25

@@ -66,6 +66,19 @@ namespace CannonDeepSea.AI
 
         public void SetDifficulty(AiDifficulty value) => difficulty = value;
 
+        /// <summary>Yalnız destedeki yapıları kurar (rakibin stratejisi).</summary>
+        public void Restrict(ICollection<BuildingDefinition> deck)
+        {
+            if (deck == null || deck.Count == 0) return;
+            var kept = options.FindAll(o => o.definition != null && deck.Contains(o.definition));
+            if (kept.Count > 0) options = kept;
+        }
+
+        public IEnumerable<BuildingDefinition> Options
+        {
+            get { foreach (AiBuildOption o in options) if (o.definition != null) yield return o.definition; }
+        }
+
         void Start()
         {
             _pause = Random.Range(0.5f, 1.5f);
@@ -162,6 +175,7 @@ namespace CannonDeepSea.AI
         float Weight(AiBuildOption option)
         {
             if (option.definition == null || option.maxCount <= 0) return 0f;
+            if (CannonDeepSea.Combat.Arsenal.Instance != null && !CannonDeepSea.Combat.Arsenal.Instance.CanBuild(team, option.definition)) return 0f;
             int count = Count(option.definition);
             if (count >= option.maxCount) return 0f;
             return option.weight * (1f - (float)count / option.maxCount);
@@ -211,6 +225,14 @@ namespace CannonDeepSea.AI
 
                 float frontness = Mathf.Clamp((x - home.Center.x) * front / reach, -1f, 1f);
                 float score = option.frontBias * frontness + Random.value * placementNoise;
+
+                // Taş isteyen yapı (Şamandıra): taşa yakın yer daha iyi
+                if (option.definition.stoneReach > 0f)
+                {
+                    OreStone stone = OreStone.FindFree(position, option.definition.stoneReach, null);
+                    if (stone == null) continue;
+                    score += 1f - Vector2.Distance(position, stone.transform.position) / option.definition.stoneReach;
+                }
                 if (score > bestScore)
                 {
                     bestScore = score;

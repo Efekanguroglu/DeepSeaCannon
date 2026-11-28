@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 45d576da936cb48f0a5985d6525b1dcb, type: 3}
+  m_Name: 3_Tuccar
+  m_EditorClassIdentifier: Assembly-CSharp::CannonDeepSea.Meta.StrategyData
+  displayName: "T\xFCccar"
+  motto: "\xD6nce zenginle\u015F, sonra ez."
+  description: "\xC7iftlik, \u015Famand\u0131ra ve hazine sand\u0131\u011F\u0131yla inciyi katla; ma\xE7 uzay\u0131nca Kraken ve Atom'la tek hamlede bitir."
+  color: {r: 1, g: 0.84, b: 0.42, a: 1}
+  icon: {fileID: 21300000, guid: 10d896c4bbaa94538bee7d151f8d0758, type: 3}
+  buildings:
+  - {fileID: 11400000, guid: 04d7c4c465b724218bdcc0154c82b96f, type: 2}
+  - {fileID: 11400000, guid: 5523b1102f94d40aaa905d9d5d3e38b6, type: 2}
+  - {fileID: 11400000, guid: 406dbf0d6d6ba48e2ba6fd76ca8939f6, type: 2}
+  - {fileID: 11400000, guid: 8ec144bd3ace54c84a3ea689b0f32a07, type: 2}
+  - {fileID: 11400000, guid: 1e00b3eb0cccb48499a8ebdb41d88a59, type: 2}
+  - {fileID: 11400000, guid: 8be54eaf508cf4f91b17a7e04c96300c, type: 2}
+  - {fileID: 11400000, guid: 3824f7391c1a74bad8233a9250ef6376, type: 2}
+  - {fileID: 11400000, guid: 6686fc0a1f32542cdaae2523977f4ba5, type: 2}

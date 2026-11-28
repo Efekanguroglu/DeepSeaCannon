@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 80f6a1d52945247da8b0c91a484b0257, type: 3}
+  m_Name: YengecMayini
+  m_EditorClassIdentifier: Assembly-CSharp::CannonDeepSea.Combat.WeaponDefinition
+  displayName: "Yenge\xE7 May\u0131n\u0131"
+  description: "Yenge\xE7 en yak\u0131n kuleye y\xFCr\xFCy\xFCp patlar.\nVurulursa \xF6l\xFCr."
+  icon: {fileID: 21300000, guid: d6d718d6bbc2b446cb84529ea112491f, type: 3}
+  building: {fileID: 11400000, guid: f8c9e346ade0444af804146de71da6d2, type: 2}
+  unlockCost: 50
+  upgradeCosts: 2800000041000000i
+  damagePerLevel: 0.25

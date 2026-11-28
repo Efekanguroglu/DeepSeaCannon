@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using CannonDeepSea.Buildings;
 using CannonDeepSea.Combat;
 using CannonDeepSea.Core;
+using CannonDeepSea.Submarine;
 using CannonDeepSea.TerrainSystem;
 using UnityEngine;
 using Random = UnityEngine.Random;
@@ -69,11 +70,24 @@ namespace CannonDeepSea.AI
         /// <summary>Kuleleri kullanmak için denizaltının yanlarına gitmesi gerekiyor mu?</summary>
         public bool MustVisitTowers => difficulty == null || difficulty.mustVisitTowerToFire;
 
+        Repairer _repairer;
+
+        /// <summary>Denizaltı onarımla meşgulse kuleler ateş etmez (oyuncuyla aynı kural).</summary>
+        bool SubmarineBusy
+        {
+            get
+            {
+                if (_repairer == null && submarine != null) _repairer = submarine.GetComponent<Repairer>();
+                return _repairer != null && _repairer.IsRepairing;
+            }
+        }
+
         public void SetDifficulty(AiDifficulty value) => difficulty = value;
 
         /// <summary>Bu kule şu an kullanılabilir mi (denizaltı yanında mı)?</summary>
 public bool CanOperate(ProjectileLauncher launcher)
         {
+            if (SubmarineBusy) return false;
             if (!MustVisitTowers) return true;
             return submarine != null && ProjectileLauncher.ClosestOperable(team, submarine.position, reach) == launcher;
         }
@@ -110,13 +124,14 @@ void Update()
             ProjectileLauncher operated = MustVisitTowers && submarine != null
                 ? ProjectileLauncher.ClosestOperable(team, submarine.position, reach)
                 : null;
+            bool busy = SubmarineBusy;
 
             foreach (ProjectileLauncher launcher in ProjectileLauncher.All)
             {
                 if (launcher.Team != team || launcher.PlayerControlled) continue;
                 Gun gun = GetGun(launcher);
 
-                if (MustVisitTowers && launcher != operated)
+                if (busy || (MustVisitTowers && launcher != operated))
                 {
                     gun.Aiming = false; // denizaltı başında değil: bekler
                     continue;
@@ -136,7 +151,8 @@ void Update()
 
             gun = new Gun { Wait = RandomThinkTime() };
             Projectile prefab = launcher.ProjectilePrefab;
-            if (prefab != null && prefab.TryGetComponent(out Rigidbody2D body)) gun.Mass = body.mass;
+            if (launcher.ProjectileData != null) gun.Mass = launcher.ProjectileData.mass;
+            else if (prefab != null && prefab.TryGetComponent(out Rigidbody2D body)) gun.Mass = body.mass;
             _guns.Add(launcher, gun);
             return gun;
         }
@@ -181,6 +197,8 @@ void Update()
             if (keep) _candidates.Add(gun.Target);
             AddCandidates(origin, keep ? gun.Target : null);
 
+            if (launcher.Mode != AimMode.Ballistic) return TryPlanStraight(launcher, gun, origin);
+
             Vector2 force = launcher.Battlefield != null
                 ? launcher.Battlefield.CurrentForce * difficulty.currentAwareness
                 : Vector2.zero;
@@ -198,7 +216,7 @@ void Update()
 
                 if (TrajectorySolver.TrySolve(origin, launcher.MuzzleDistance, launcher.MinSpeed, launcher.MaxSpeed,
                         acceleration, aimPoint, terrain, clearance,
-                        minElevation, maxElevation, elevationStep, out TrajectorySolver.Shot shot))
+                        minElevation, maxElevation, elevationStep, out TrajectorySolver.Shot shot, launcher.ProjectileData.waterDrag))
                 {
                     if (target != gun.Target)
                     {
@@ -214,6 +232,52 @@ void Update()
                 }
             }
             return false;
+        }
+
+        // Atom: nişan yok, hazırsa ateş. Lazer: açık görüş hattı olan ilk hedefe düz nişan (sapma hedefin üstüne/altına)
+        bool TryPlanStraight(ProjectileLauncher launcher, Gun gun, Vector2 origin)
+        {
+            foreach (Building target in _candidates)
+            {
+                if (target == null) continue;
+                if (launcher.Mode == AimMode.Automatic)
+                {
+                    gun.Target = target;
+                    gun.AimTo = Vector2.up;
+                    gun.Power = 1f;
+                    gun.AimedX = target.Center.x;
+                    return true;
+                }
+
+                if (Vector2.Distance(origin, target.Center) > 13.5f || !ClearLine(origin, target.Center)) continue;
+                if (target != gun.Target)
+                {
+                    gun.Target = target;
+                    gun.Error = difficulty.initialError;
+                    gun.Shots = 0;
+                }
+                float offset = (Random.value < 0.5f ? -1f : 1f) * gun.Error * Random.Range(0.3f, 0.6f) + Random.Range(-1f, 1f) * difficulty.scatter * 0.5f;
+                Vector2 aimPoint = target.Center + new Vector2(0f, offset);
+                gun.AimTo = (aimPoint - origin).normalized;
+                gun.Power = 1f;
+                gun.AimedX = aimPoint.x;
+                return true;
+            }
+            return false;
+        }
+
+        bool ClearLine(Vector2 from, Vector2 to)
+        {
+            if (terrain == null) return true;
+            Vector2 d = to - from;
+            float length = d.magnitude;
+            if (length < 0.01f) return true;
+            d /= length;
+            for (float s = 0.9f; s < length - 0.4f; s += 0.12f)
+            {
+                if (terrain.IsSolidAt(from + d * s)) return false;
+            }
+            return true;
         }
 
         // Öncelik: kale > silah kuleleri > diğerleri; yakın olan biraz önde, biraz da rastgele
@@ -255,7 +319,8 @@ void Update()
             gun.Shots++;
             gun.Error *= difficulty.errorDecay;
             float aimedX = gun.AimedX;
-            projectile.Finished += (p, outcome, point) => Learn(gun, target, aimedX, outcome, point);
+            if (launcher.Mode == AimMode.Ballistic && projectile != null)
+                projectile.Finished += (p, outcome, point) => Learn(gun, target, aimedX, outcome, point);
             Fired?.Invoke(launcher, target);
         }
 
@@ -266,7 +331,7 @@ void Update()
             Landed?.Invoke(target, outcome, miss);
 
             // Kubbe yuttuysa nereye düşeceğini bilemeyiz
-            if (outcome == ProjectileOutcome.Absorbed || target == null || gun.Target != target || difficulty == null) return;
+            if (outcome == ProjectileOutcome.Absorbed || outcome == ProjectileOutcome.Parried || target == null || gun.Target != target || difficulty == null) return;
 
             float modelError = point.x - aimedX;
 
