@@ -55,7 +55,20 @@ namespace CannonDeepSea.Art
         public Color glowCyan = new Color(0.62f, 0.95f, 1f, 1f);
         public Color glowWarm = new Color(1f, 0.86f, 0.50f, 1f);
 
-        public Color TeamColor(CannonDeepSea.Core.Team team) =>
-            team == CannonDeepSea.Core.Team.Left ? teamLeft : teamRight;
+        public Color teamThird = new Color(0.45f, 0.92f, 0.55f, 1f);
+        public Color teamFourth = new Color(1f, 0.80f, 0.32f, 1f);
+        public Color teamFifth = new Color(0.78f, 0.58f, 1f, 1f);
+
+        public Color TeamColor(CannonDeepSea.Core.Team team)
+        {
+            switch (team)
+            {
+                case CannonDeepSea.Core.Team.Left: return teamLeft;
+                case CannonDeepSea.Core.Team.Right: return teamRight;
+                case CannonDeepSea.Core.Team.Third: return teamThird;
+                case CannonDeepSea.Core.Team.Fourth: return teamFourth;
+                default: return teamFifth;
+            }
+        }
     }
 }

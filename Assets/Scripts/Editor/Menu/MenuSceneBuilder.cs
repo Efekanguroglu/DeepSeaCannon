@@ -539,6 +539,10 @@ namespace CannonDeepSea.EditorTools
             hat.raycastTarget = false;
             Text apron = UiKit.Title("Önlük Yazısı", panel, "B. YENGEÇ", 24, UiKit.Cream, TopLeft, crab + new Vector2(0f, -0.72f * 128f), new Vector2(140f, 28f), TextAnchor.MiddleCenter, true);
             apron.raycastTarget = false;
+            // Yengeç kendi tezgâhının arkasında durur
+            NativeArt("Yengeç Tezgâhı", panel, crab + new Vector2(0f, -150f), "Pazar/Tezgah On");
+            Text counterSign = UiKit.Title("Tezgâh Yazısı", panel, "ANTİKA", 26, new Color(0.36f, 0.22f, 0.15f, 1f), TopLeft, crab + new Vector2(0f, -149f), new Vector2(170f, 32f), TextAnchor.MiddleCenter, true);
+            counterSign.raycastTarget = false;
 
             Image tail = UiKit.Image("Balon Kuyruğu", panel, TopLeft, new Vector2(1600f, -812f), new Vector2(77f, 51f), Color.white, UiKit.Art("Arayuz/BalonKuyrugu"));
             tail.rectTransform.localRotation = Quaternion.Euler(0f, 0f, 180f);

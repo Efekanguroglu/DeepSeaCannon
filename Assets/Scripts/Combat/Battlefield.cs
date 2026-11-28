@@ -21,6 +21,9 @@ namespace CannonDeepSea.Combat
         public event Action<Explosion> Exploded;
 
         public DestructibleTerrain Terrain => terrain;
+
+        /// <summary>Haritanın dünya sınırları (zemin yoksa varsayılan 32×18).</summary>
+        public Rect Bounds => terrain != null && terrain.Grid != null ? terrain.WorldBounds : new Rect(0f, 0f, 32f, 18f);
         public WaterCurrent Current => current;
         public Vector2 CurrentForce => current != null ? current.Force : Vector2.zero;
 

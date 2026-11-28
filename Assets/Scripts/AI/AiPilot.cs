@@ -81,8 +81,31 @@ namespace CannonDeepSea.AI
             if (Mathf.Abs(to.x - from.x) < 0.5f) return to;          // hedefin üstünde: doğrudan in ya da çık
 
             float safeY = SafeHeight(from.x, to.x);
-            if (from.y < safeY - 0.3f) return new Vector2(from.x, safeY);   // önce yüksel
+            if (from.y < safeY - 0.3f)
+            {
+                // Önce yüksel; tepede asılı bir kaya (adacık) varsa önce yandaki açık sütuna kay
+                if (ColumnClear(from.x, from.y, safeY)) return new Vector2(from.x, safeY);
+                for (float step = 0.8f; step <= 12f; step += 0.8f)
+                {
+                    float toward = Mathf.Sign(to.x - from.x);
+                    if (ColumnClear(from.x + toward * step, from.y, safeY)) return new Vector2(from.x + toward * step, from.y);
+                    if (ColumnClear(from.x - toward * step, from.y, safeY)) return new Vector2(from.x - toward * step, from.y);
+                }
+                return new Vector2(from.x, safeY);
+            }
             return new Vector2(to.x, Mathf.Max(to.y, safeY));               // sonra güvenli yükseklikte ilerle
+        }
+
+        // Denizaltının genişliğinde, iki yükseklik arasında katı zemin yok mu?
+        bool ColumnClear(float x, float fromY, float toY)
+        {
+            if (terrain == null || terrain.Grid == null) return true;
+            for (float y = fromY + 0.6f; y <= toY + 0.6f; y += 0.3f)
+            {
+                if (terrain.IsSolidAt(new Vector2(x, y)) || terrain.IsSolidAt(new Vector2(x - 0.9f, y)) || terrain.IsSolidAt(new Vector2(x + 0.9f, y)))
+                    return false;
+            }
+            return true;
         }
 
         // Yol boyunca en yüksek zemin + pay

@@ -32,16 +32,12 @@ Shader "Cannon DeepSea/Influence Overlay"
         HLSLINCLUDE
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 
-        #define MAX_SOURCES 32
-
-        // Renderer başına (MaterialPropertyBlock) gelir
-        float4 _LeftSources[MAX_SOURCES];
-        float4 _RightSources[MAX_SOURCES];
-        float _LeftCount;
-        float _RightCount;
-        half4 _LeftColor;
-        half4 _RightColor;
-
+        #define MAX_SOURCES 64
+        #define TEAM_COUNT 5
+        // Renderer başına (MaterialPropertyBlock) gelir: (x, y, yarıçap, takım)
+        float4 _Sources[MAX_SOURCES];
+        float _SourceCount;
+        float4 _TeamColors[TEAM_COUNT];
         CBUFFER_START(UnityPerMaterial)
             float _FillAlpha;
             float _GlowAlpha;
@@ -74,29 +70,6 @@ Shader "Cannon DeepSea/Influence Overlay"
             return o;
         }
 
-        // Birleşik dairelere işaretli mesafe (eksi = içeride). Kaynak yoksa çok büyük döner.
-        float LeftDistance(float2 p)
-        {
-            float d = 1e5;
-            [loop] for (int i = 0; i < MAX_SOURCES; i++)
-            {
-                if (i >= (int)_LeftCount) break;
-                d = min(d, length(p - _LeftSources[i].xy) - _LeftSources[i].z);
-            }
-            return d;
-        }
-
-        float RightDistance(float2 p)
-        {
-            float d = 1e5;
-            [loop] for (int i = 0; i < MAX_SOURCES; i++)
-            {
-                if (i >= (int)_RightCount) break;
-                d = min(d, length(p - _RightSources[i].xy) - _RightSources[i].z);
-            }
-            return d;
-        }
-
         half4 TeamLayer(float d, half3 color, float2 p)
         {
             float fw = max(fwidth(d), 1e-4);
@@ -119,9 +92,23 @@ Shader "Cannon DeepSea/Influence Overlay"
         half4 frag(Varyings input) : SV_Target
         {
             float2 p = input.worldXY;
-            half4 left = TeamLayer(LeftDistance(p), _LeftColor.rgb, p);
-            half4 right = TeamLayer(RightDistance(p), _RightColor.rgb, p);
-            half4 color = right + left * (1.0h - right.a);
+            // Her takım için birleşik dairelere işaretli mesafe (eksi = içeride)
+            float d[TEAM_COUNT] = { 1e5, 1e5, 1e5, 1e5, 1e5 };
+            [loop] for (int i = 0; i < MAX_SOURCES; i++)
+            {
+                if (i >= (int)_SourceCount) break;
+                float4 s = _Sources[i];
+                float di = length(p - s.xy) - s.z;
+                int t = (int)s.w;
+                [unroll] for (int k = 0; k < TEAM_COUNT; k++) if (k == t) d[k] = min(d[k], di);
+            }
+            half4 color = 0;
+            [unroll] for (int k = 0; k < TEAM_COUNT; k++)
+            {
+                if (d[k] > 1e4) continue;
+                half4 layer = TeamLayer(d[k], _TeamColors[k].rgb, p);
+                color = layer + color * (1.0h - layer.a);
+            }
             return color * input.color.a;
         }
         ENDHLSL

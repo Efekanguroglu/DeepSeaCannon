@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 86da32c7bf6954635bdfd31d094b998e, type: 3}
+  m_Name: AltinGorunumler
+  m_EditorClassIdentifier: Assembly-CSharp::CannonDeepSea.Effects.GoldVariants
+  pairs:
+  - normal: {fileID: 21300000, guid: 55f67a69ec41c446fbe2a27597980eca, type: 3}
+    gold: {fileID: 21300000, guid: 8cc7a5443f73e477e8ed2218b0a0f191, type: 3}
+  - normal: {fileID: 21300000, guid: ff6e155fe056a4d628737b6c406e39d0, type: 3}
+    gold: {fileID: 21300000, guid: 2d078f6dc5d4240f89647374e09732c6, type: 3}
+  - normal: {fileID: 21300000, guid: f0b8687cef5604da5bcc96f125ec4737, type: 3}
+    gold: {fileID: 21300000, guid: 01098cb52a714497bb9e79658687afa6, type: 3}
+  - normal: {fileID: 21300000, guid: 01bd66a1d642e41258231abb20bc7e37, type: 3}
+    gold: {fileID: 21300000, guid: 70cb63a0eaf9743768f31ad8d0ab65cc, type: 3}
+  - normal: {fileID: 21300000, guid: ac19a9d24515a4df7a58c8e6b4ccc30d, type: 3}
+    gold: {fileID: 21300000, guid: 5805bf87162204e7280e3ec1a86cb05f, type: 3}
+  - normal: {fileID: 21300000, guid: f3ae3341e3b9e47f7a97ee6fe4647855, type: 3}
+    gold: {fileID: 21300000, guid: acc5c4876ad314dcc9b0e22c5431653c, type: 3}
+  - normal: {fileID: 21300000, guid: 7962163b16fd24b2cb8a3254001524ba, type: 3}
+    gold: {fileID: 21300000, guid: cedeb8577c3f8492095c17e1f67aeef3, type: 3}
+  - normal: {fileID: 21300000, guid: 453fc2775c1fc4da1a0d01dd02ec4bbc, type: 3}
+    gold: {fileID: 21300000, guid: b4d040bd4d2f147f194e0c6e67654279, type: 3}
+  - normal: {fileID: 21300000, guid: bdf6380d535d54f5882c597a178b4532, type: 3}
+    gold: {fileID: 21300000, guid: ceac6a8e9e84c4c0aa8986ec7107228e, type: 3}

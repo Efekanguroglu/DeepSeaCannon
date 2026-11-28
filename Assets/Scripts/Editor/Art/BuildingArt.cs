@@ -106,8 +106,8 @@ namespace CannonDeepSea.EditorTools.Art
             Save(p, "Ortak/AkanInci", new Rect(-0.18f, -0.18f, 0.36f, 0.36f), Vector2.zero, c => { c.Glow(V(0f, 0f), 0.17f, A(p.glowWarm, 0.9f)); c.Part(Shape.Circle(V(0f, 0f), 0.05f), p.pearl, new Style(0.012f, 0.015f, 0.01f, 0.8f)); });
             Save(p, "Ortak/Yildiz", new Rect(-0.12f, -0.12f, 0.24f, 0.24f), Vector2.zero, c => Star(c, p));
 
-            Save(p, "Tas/Govde", new Rect(-0.5f, -0.4f, 1.0f, 0.78f), Vector2.zero, c => Stone(c, p));
-            Save(p, "Tas/Catlak", new Rect(-0.5f, -0.4f, 1.0f, 0.78f), Vector2.zero, c => StoneCracks(c, p));
+            Save(p, "Tas/Govde", new Rect(-0.5f, -0.4f, 1.0f, 0.86f), Vector2.zero, c => Stone(c, p));
+            Save(p, "Tas/Catlak", new Rect(-0.5f, -0.4f, 1.0f, 0.86f), Vector2.zero, c => StoneCracks(c, p));
 
             Save(p, "Sandik/Govde", new Rect(-0.6f, -0.04f, 1.25f, 0.56f), Vector2.zero, c => ChestBody(c, p));
             Save(p, "Sandik/Kapak", new Rect(-0.06f, -0.06f, 0.98f, 0.34f), Vector2.zero, c => ChestLid(c, p));
@@ -160,8 +160,90 @@ namespace CannonDeepSea.EditorTools.Art
             Save(p, "Kabarcik/Cekirdek", new Rect(-0.32f, -0.32f, 0.64f, 0.64f), Vector2.zero, c => FloatCore(c, p));
             Save(p, "Arayuz/Halka", new Rect(-1f, -1f, 2f, 2f), Vector2.zero, c => UiRing(c, p));
 
+            Save(p, "Ortak/Temel", new Rect(-0.62f, -0.82f, 1.24f, 0.96f), Vector2.zero, c => Foundation(c, p));
+            if (!AssetDatabase.IsValidFolder("Assets/Resources")) AssetDatabase.CreateFolder("Assets", "Resources");
+            AssetDatabase.DeleteAsset("Assets/Resources/Temel.png");
+            AssetDatabase.CopyAsset(Root + "Ortak/Temel.png", "Assets/Resources/Temel.png");
+            GenerateGold(p);
             AssetDatabase.SaveAssets();
             Debug.Log("[Çizimler] Tüm çizimler üretildi: " + Root);
+        }
+
+        /// <summary>
+        /// En üst seviyedeki silahların altın çizimleri: aynı çizim, pirinç ve metal renkleri parlak altınla.
+        /// Eşleşmeler Resources/AltinGorunumler varlığına yazılır (UpgradeLook kullanır).
+        /// </summary>
+        [MenuItem("Cannon DeepSea/Çizimler/Altın Silah Çizimlerini Üret")]
+        public static void GenerateGoldMenu() => GenerateGold(LoadPalette());
+
+        static void GenerateGold(ArtPalette p)
+        {
+            ArtPalette g = Object.Instantiate(p);
+            g.brassDark = new Color(0.78f, 0.52f, 0.12f, 1f);
+            g.brass = new Color(1f, 0.82f, 0.3f, 1f);
+            g.metalDark = new Color(0.7f, 0.46f, 0.12f, 1f);
+            g.metal = new Color(0.96f, 0.74f, 0.26f, 1f);
+            g.metalLight = new Color(1f, 0.9f, 0.55f, 1f);
+            g.rim = new Color(1f, 0.97f, 0.8f, 1f);
+
+            var items = new (string name, Rect area, System.Action<ArtCanvas> draw)[]
+            {
+                ("Kule/Namlu", new Rect(-0.17f, -0.17f, 1.08f, 0.34f), c => TowerBarrel(c, g)),
+                ("Silah/Rampa", new Rect(-0.17f, -0.22f, 1.08f, 0.44f), c => RocketPod(c, g)),
+                ("Silah/YengecTopu", new Rect(-0.2f, -0.34f, 0.88f, 0.68f), c => CrabCannon(c, g)),
+                ("Silah/Fener", new Rect(-0.17f, -0.24f, 1.25f, 0.48f), c => AnglerLure(c, g)),
+                ("Silah/AtomBurun", new Rect(-0.05f, -0.25f, 0.6f, 0.5f), c => SiloNose(c, g)),
+                ("Silah/Matkap", new Rect(-0.18f, -0.22f, 1.2f, 0.44f), c => DrillHead(c, g)),
+                ("Silah/BalonBaligi", new Rect(-0.2f, -0.3f, 0.95f, 0.6f), c => PufferLauncher(c, g)),
+                ("Silah/Kabuk", new Rect(-0.2f, -0.32f, 1.0f, 0.64f), c => Conch(c, g)),
+                ("Silah/Denizanasi", new Rect(-0.2f, -0.28f, 1.0f, 0.56f), c => JellyJar(c, g))
+            };
+
+            if (!AssetDatabase.IsValidFolder("Assets/Resources")) AssetDatabase.CreateFolder("Assets", "Resources");
+            const string registryPath = "Assets/Resources/AltinGorunumler.asset";
+            var registry = AssetDatabase.LoadAssetAtPath<CannonDeepSea.Effects.GoldVariants>(registryPath);
+            if (registry == null)
+            {
+                registry = ScriptableObject.CreateInstance<CannonDeepSea.Effects.GoldVariants>();
+                AssetDatabase.CreateAsset(registry, registryPath);
+            }
+            registry.pairs.Clear();
+            foreach (var item in items)
+            {
+                string goldName = "Altin/" + item.name.Replace('/', '_');
+                Save(g, goldName, item.area, Vector2.zero, item.draw);
+                var normal = AssetDatabase.LoadAssetAtPath<Sprite>(Root + item.name + ".png");
+                var gold = AssetDatabase.LoadAssetAtPath<Sprite>(Root + goldName + ".png");
+                // Altın çizim normalinin pivotunu birebir alsın
+                if (normal != null && gold != null)
+                {
+                    var importer = (TextureImporter)AssetImporter.GetAtPath(Root + goldName + ".png");
+                    var settings = new TextureImporterSettings();
+                    importer.ReadTextureSettings(settings);
+                    settings.spritePivot = new Vector2(normal.pivot.x / normal.rect.width, normal.pivot.y / normal.rect.height);
+                    importer.SetTextureSettings(settings);
+                    importer.SaveAndReimport();
+                    gold = AssetDatabase.LoadAssetAtPath<Sprite>(Root + goldName + ".png");
+                }
+                registry.pairs.Add(new CannonDeepSea.Effects.GoldVariants.Pair { normal = normal, gold = gold });
+            }
+            Object.DestroyImmediate(g);
+            EditorUtility.SetDirty(registry);
+            AssetDatabase.SaveAssets();
+            Debug.Log("[Çizimler] Altın silah çizimleri üretildi: " + registry.pairs.Count);
+        }
+
+        [MenuItem("Cannon DeepSea/Çizimler/Maden ve Temel Çizimlerini Üret")]
+        public static void GenerateStone()
+        {
+            ArtPalette p = LoadPalette();
+            Save(p, "Tas/Govde", new Rect(-0.5f, -0.4f, 1.0f, 0.86f), Vector2.zero, c => Stone(c, p));
+            Save(p, "Tas/Catlak", new Rect(-0.5f, -0.4f, 1.0f, 0.86f), Vector2.zero, c => StoneCracks(c, p));
+            Save(p, "Ortak/Temel", new Rect(-0.62f, -0.82f, 1.24f, 0.96f), Vector2.zero, c => Foundation(c, p));
+            AssetDatabase.DeleteAsset("Assets/Resources/Temel.png");
+            AssetDatabase.CopyAsset(Root + "Ortak/Temel.png", "Assets/Resources/Temel.png");
+            AssetDatabase.SaveAssets();
+            Debug.Log("[Çizimler] Maden çizildi.");
         }
 
         [MenuItem("Cannon DeepSea/Çizimler/Siluet ve Önizleme Sayfası Üret")]
@@ -578,9 +660,20 @@ namespace CannonDeepSea.EditorTools.Art
 
         // ---------------- Denizaltı (beyaz çizilir, görünüm/skin renklendirir) ----------------
 
-        static Sdf SubHullShape() => Shape.SmoothUnion(Shape.Ellipse(V(0.05f, 0f), new Vector2(0.82f, 0.34f)), Shape.Ellipse(V(-0.45f, 0f), new Vector2(0.5f, 0.28f)), 0.12f);
-        static Sdf SubTowerShape() => Shape.Inflate(Shape.Polygon(V(-0.36f, 0.22f), V(0.12f, 0.22f), V(0.05f, 0.54f), V(-0.29f, 0.54f)), 0.04f);
-        static Sdf SubPeriscope() => Shape.Union(Shape.Segment(V(-0.02f, 0.55f), V(-0.02f, 0.82f), 0.024f), Shape.Segment(V(-0.02f, 0.82f), V(0.1f, 0.82f), 0.024f));
+        // Jules Verne esintili, perçinli plakalardan bir denizaltı: sivri pruva mahmuzu, sırt ve kuyruk
+        // yüzgeçleri, kubbeli kumanda kulesi, gövde boyunca lomboz sırası. Hepsi beyaz çizilir; skin boyar.
+        static Sdf SubHullShape() => Shape.SmoothUnion(
+            Shape.SmoothUnion(Shape.Ellipse(V(0.02f, 0f), new Vector2(0.8f, 0.33f)), Shape.Ellipse(V(-0.5f, -0.01f), new Vector2(0.46f, 0.25f)), 0.12f),
+            Shape.Union(
+                Shape.Polygon(V(0.62f, 0.12f), V(1.02f, -0.04f), V(0.62f, -0.16f)),                     // pruva mahmuzu
+                Shape.Polygon(V(-0.78f, 0.06f), V(-1.02f, 0.3f), V(-0.96f, 0.02f), V(-1.02f, -0.27f), V(-0.8f, -0.08f)), // kuyruk yüzgeci
+                Shape.Polygon(V(0.2f, 0.27f), V(0.5f, 0.32f), V(0.52f, 0.22f)),                         // sırt yüzgeci
+                Shape.Polygon(V(-0.05f, -0.28f), V(0.25f, -0.44f), V(0.32f, -0.26f))),                   // karın yüzgeci
+            0.04f);
+        static Sdf SubTowerShape() => Shape.Union(
+            Shape.Inflate(Shape.Polygon(V(-0.38f, 0.22f), V(0.1f, 0.22f), V(0.04f, 0.5f), V(-0.3f, 0.5f)), 0.035f),
+            Shape.Intersect(Shape.Circle(V(-0.13f, 0.5f), 0.15f), Shape.Box(V(-0.13f, 0.6f), new Vector2(0.4f, 0.2f))));
+        static Sdf SubPeriscope() => Shape.Union(Shape.Segment(V(0.0f, 0.58f), V(0.0f, 0.82f), 0.022f), Shape.Segment(V(0.0f, 0.82f), V(0.12f, 0.82f), 0.026f));
         static Sdf SubSilhouette() => Shape.Union(SubHullShape(), SubTowerShape(), SubPeriscope(), Shape.Circle(V(0.38f, 0.02f), 0.155f));
 
         static void SubHull(ArtCanvas c) => SubHull(c, White);
@@ -589,25 +682,63 @@ namespace CannonDeepSea.EditorTools.Art
             Sdf hull = SubHullShape();
             c.Part(hull, fill, new Style(0f, 0.16f, 0.045f, 0.6f));
             Sdf inside = Shape.Inflate(hull, -0.03f);
-            c.Part(Shape.Intersect(inside, Shape.Box(V(0f, -0.27f), new Vector2(3f, 0.16f))), Mul(fill, Gray(0.82f)), new Style(0f, 0.05f, 0f, 0f));
-            foreach (float x in new[] { -0.36f, 0.16f })
-                c.Ink(Shape.Box(V(x, 0f), new Vector2(0.016f, 0.9f)), A(Mul(fill, Gray(0.7f)), 0.85f), inside);
-            for (float x = -0.7f; x <= 0.71f; x += 0.14f)
-                c.Ink(Shape.Circle(V(x, -0.13f), 0.014f), Mul(fill, Gray(0.6f)), inside);
+            Color seam = A(Mul(fill, Gray(0.62f)), 0.9f), rivet = Mul(fill, Gray(0.52f)), dark = Mul(fill, Gray(0.42f));
+            // Karın: koyu plaka bandı
+            c.Part(Shape.Intersect(inside, Shape.Box(V(0f, -0.27f), new Vector2(3f, 0.16f))), Mul(fill, Gray(0.8f)), new Style(0f, 0.05f, 0f, 0f));
+            // Yüzgeçlerde kaburga çizgileri
+            foreach (float y in new[] { 0.16f, 0.02f, -0.14f })
+                c.Ink(Shape.Segment(V(-0.82f, y * 0.4f), V(-0.99f, y * 1.3f), 0.011f), seam, inside);
+            c.Ink(Shape.Segment(V(0.28f, 0.27f), V(0.46f, 0.29f), 0.009f), seam, inside);
+            // Kavisli plaka dikişleri ve perçin sıraları
+            foreach (float x in new[] { -0.62f, -0.36f, -0.06f, 0.24f, 0.52f })
+            {
+                var pts = new Vector2[9];
+                for (int i = 0; i < pts.Length; i++)
+                {
+                    float u = i / (pts.Length - 1f) * 2f - 1f;
+                    pts[i] = V(x + (1f - u * u) * 0.04f, u * 0.36f);
+                }
+                c.Ink(Shape.Polyline(0.011f, pts), seam, inside);
+                for (int i = 1; i < pts.Length - 1; i += 2) c.Ink(Shape.Circle(pts[i] + new Vector2(0.03f, 0f), 0.012f), rivet, inside);
+            }
+            // Lomboz sırası (önde büyük kokpit lombozu ayrı katman)
+            foreach (float x in new[] { -0.48f, -0.24f, 0.0f })
+            {
+                c.Ink(Shape.Circle(V(x, 0.04f), 0.062f), rivet, inside);
+                c.Ink(Shape.Circle(V(x, 0.04f), 0.045f), dark, inside);
+                c.Ink(Shape.Circle(V(x - 0.015f, 0.055f), 0.014f), A(White, 0.8f), inside);
+            }
+            // Mahmuzun dişleri ve pruva feneri
+            c.Ink(Shape.Polyline(0.01f, V(0.66f, -0.06f), V(0.74f, -0.02f), V(0.8f, -0.07f), V(0.88f, -0.03f), V(0.95f, -0.05f)), dark, inside);
+            c.Part(Shape.Box(V(0.62f, 0.25f), new Vector2(0.1f, 0.07f), 0.025f), Mul(fill, Gray(0.7f)), new Style(0f, 0.02f, 0f, 0f));
+            c.Ink(Shape.Circle(V(0.67f, 0.25f), 0.025f), new Color(1f, 0.92f, 0.6f, 1f));
+            // Kuyruk mili
+            c.Part(Shape.Box(V(-0.9f, 0f), new Vector2(0.14f, 0.07f), 0.03f), Mul(fill, Gray(0.65f)), new Style(0f, 0.02f, 0f, 0f));
         }
 
         static void SubTower(ArtCanvas c) => SubTower(c, White);
         static void SubTower(ArtCanvas c, Color fill)
         {
-            c.Part(SubTowerShape(), fill, new Style(0f, 0.08f, 0.03f, 0.6f));
-            c.Ink(Shape.Circle(V(-0.12f, 0.41f), 0.045f), Mul(fill, Gray(0.35f)));
-            c.Ink(Shape.Circle(V(-0.135f, 0.425f), 0.012f), White);
+            Sdf tower = SubTowerShape();
+            c.Part(tower, fill, new Style(0f, 0.08f, 0.03f, 0.6f));
+            Sdf inside = Shape.Inflate(tower, -0.025f);
+            // Kubbe kapak, korkuluk ve küçük lomboz
+            c.Ink(Shape.Box(V(-0.13f, 0.5f), new Vector2(0.5f, 0.02f)), Mul(fill, Gray(0.6f)), inside);
+            c.Ink(Shape.Circle(V(-0.13f, 0.62f), 0.025f), Mul(fill, Gray(0.5f)));
+            c.Ink(Shape.Polyline(0.008f, V(-0.42f, 0.24f), V(-0.42f, 0.36f), V(-0.32f, 0.36f)), Mul(fill, Gray(0.55f)));
+            c.Ink(Shape.Circle(V(-0.12f, 0.36f), 0.052f), Mul(fill, Gray(0.5f)));
+            c.Ink(Shape.Circle(V(-0.12f, 0.36f), 0.036f), Mul(fill, Gray(0.3f)));
+            c.Ink(Shape.Circle(V(-0.133f, 0.373f), 0.011f), White);
+            foreach (float x in new[] { -0.32f, 0.04f })
+                c.Ink(Shape.Circle(V(x, 0.29f), 0.012f), Mul(fill, Gray(0.55f)), inside);
         }
 
         static void SubPorthole(ArtCanvas c) => SubPorthole(c, White);
         static void SubPorthole(ArtCanvas c, Color fill)
         {
             c.Part(Shape.Circle(V(0.38f, 0.02f), 0.11f), fill, new Style(0f, 0.04f, 0.03f, 0.7f));
+            c.Ink(Shape.Segment(V(0.3f, 0.02f), V(0.46f, 0.02f), 0.008f), A(White, 0.35f));
+            c.Ink(Shape.Segment(V(0.38f, -0.06f), V(0.38f, 0.1f), 0.008f), A(White, 0.35f));
             c.Ink(Shape.Circle(V(0.34f, 0.06f), 0.03f), White);
         }
 
@@ -685,23 +816,77 @@ namespace CannonDeepSea.EditorTools.Art
 
         // ---------------- İnci Taşı (toprağın içinde) ----------------
 
-        static Sdf StoneShape() => Shape.SmoothUnion(
-            Shape.Polygon(V(-0.42f, -0.12f), V(-0.2f, -0.3f), V(0.22f, -0.28f), V(0.44f, -0.06f), V(0.3f, 0.24f), V(-0.1f, 0.3f), V(-0.38f, 0.16f)),
-            Shape.Circle(V(0.05f, 0f), 0.22f), 0.08f);
+        static Sdf StoneShape() => Shape.Inflate(Shape.Polygon(V(-0.44f, -0.22f), V(-0.4f, 0.02f), V(-0.28f, 0.16f), V(-0.1f, 0.3f), V(0.16f, 0.29f), V(0.34f, 0.16f), V(0.45f, -0.04f), V(0.42f, -0.22f)), 0.03f);
 
+        /// <summary>
+        /// İnci madeni: zemine yarı gömülü, iri ve pürüzlü bir kaya. Yüzeyinde ince sedef damarları,
+        /// çatlaklarına gömülü inciler; çevresinde hafif, mavi bir ışıltı. Kırıldıkça inci verir.
+        /// </summary>
         static void Stone(ArtCanvas c, ArtPalette p)
         {
+            Color rockBase = new Color(0.42f, 0.44f, 0.48f, 1f);
+            Color rockLight = new Color(0.6f, 0.62f, 0.66f, 1f);
+            Color vein = new Color(0.78f, 0.92f, 0.98f, 1f);
+
+            // Arkada hafif mavi ışıltı
+            c.Glow(V(0f, 0.04f), 0.5f, A(p.glowCyan, 0.32f));
+
             Sdf rock = StoneShape();
-            c.Part(rock, p.stone, Medium);
-            c.Ink(Shape.Polygon(V(-0.3f, 0.12f), V(-0.06f, 0.24f), V(0.18f, 0.2f), V(0f, 0.06f)), A(p.stoneLight, 0.7f), rock);
-            // Sedef damarı ve gömülü inciler
-            c.Ink(Shape.Polyline(0.03f, V(-0.3f, -0.12f), V(-0.08f, -0.02f), V(0.12f, -0.1f), V(0.32f, 0.02f)), A(p.nacre, 0.9f), rock);
-            Vector3[] pearls = { new Vector3(-0.14f, -0.05f, 0.06f), new Vector3(0.1f, -0.08f, 0.05f), new Vector3(0.26f, 0f, 0.045f), new Vector3(-0.02f, 0.1f, 0.04f) };
-            foreach (Vector3 q in pearls)
+            c.Part(rock, rockBase, Big);
+            Sdf inside = Shape.Inflate(rock, -0.02f);
+            // Kaya yüzleri: açık üst yüzey, koyu yan yüzler (taş gibi köşeli)
+            c.Ink(Shape.Polygon(V(-0.3f, 0.12f), V(-0.12f, 0.27f), V(0.14f, 0.26f), V(0.3f, 0.12f), V(0.04f, 0.06f)), A(rockLight, 0.55f), inside);
+            c.Ink(Shape.Polygon(V(0.04f, 0.06f), V(0.3f, 0.12f), V(0.4f, -0.08f), V(0.18f, -0.2f)), A(p.outline, 0.18f), inside);
+            c.Ink(Shape.Polyline(0.008f, V(-0.3f, 0.12f), V(0.04f, 0.06f), V(0.3f, 0.12f)), A(p.outline, 0.35f), inside);
+            c.Ink(Shape.Polyline(0.008f, V(0.04f, 0.06f), V(0.18f, -0.2f)), A(p.outline, 0.35f), inside);
+            // Sedef damarları (hafif mavi parlaklık)
+            c.Ink(Shape.Polyline(0.018f, V(-0.38f, -0.06f), V(-0.2f, 0.0f), V(-0.06f, -0.08f), V(0.08f, -0.02f)), A(vein, 0.85f), inside);
+            c.Ink(Shape.Polyline(0.012f, V(0.12f, 0.18f), V(0.22f, 0.04f), V(0.34f, 0.0f)), A(vein, 0.75f), inside);
+            c.Ink(Shape.Polyline(0.006f, V(-0.38f, -0.06f), V(-0.2f, 0.0f), V(-0.06f, -0.08f), V(0.08f, -0.02f)), A(Color.white, 0.9f), inside);
+            // Çatlaklarına gömülü inciler
+            foreach (Vector3 q in new[] { new Vector3(-0.2f, 0.0f, 0.045f), new Vector3(0.08f, -0.03f, 0.038f), new Vector3(0.24f, 0.05f, 0.032f), new Vector3(-0.08f, 0.16f, 0.028f) })
             {
-                c.Part(Shape.Circle(V(q.x, q.y), q.z), p.pearl, new Style(0.014f, 0.02f, 0.015f, 0.8f));
+                c.Ink(Shape.Circle(V(q.x, q.y - 0.006f), q.z + 0.012f), A(p.outline, 0.55f));
+                c.Part(Shape.Circle(V(q.x, q.y), q.z), p.pearl, new Style(0.006f, 0.012f, 0.012f, 0.8f));
                 c.Ink(Shape.Circle(V(q.x - q.z * 0.35f, q.y + q.z * 0.35f), q.z * 0.3f), Color.white);
             }
+            // Yüzeyde taş dokusu: küçük çukurlar
+            for (int i = 0; i < 14; i++)
+            {
+                Vector2 at = V(-0.36f + Mathf.PerlinNoise(i * 1.7f, 3f) * 0.72f, -0.18f + Mathf.PerlinNoise(i * 2.3f, 8f) * 0.4f);
+                c.Ink(Shape.Circle(at, 0.01f + 0.008f * (i % 3)), A(p.outline, 0.22f), inside);
+            }
+        }
+
+        /// <summary>
+        /// Yapı temeli (beyaz/gri çizilir, zemin rengiyle boyanır): yapının altından toprağa uzanan
+        /// yığılmış toprak ve yarı gömülü taşlar. Yamaçta yapı ile zemin arasındaki boşluğu kapatır.
+        /// Genişlik 1 birim; yapının genişliğine ölçeklenir. Üst kenarı y = 0.
+        /// </summary>
+        static void Foundation(ArtCanvas c, ArtPalette p)
+        {
+            // Düz beyaz toprak yığını (zemin rengiyle boyanır, konturu yok): üstü yapının altına girer,
+            // aşağı doğru genişleyip yamaca dökülür; alt kenarı saydamlaşarak zemine karışır.
+            for (int i = 0; i < 10; i++)
+            {
+                float t = i / 9f;
+                float w = Mathf.Lerp(0.58f, 0.78f, t), y = Mathf.Lerp(-0.08f, -0.62f, t);
+                c.Ink(Shape.Ellipse(V(0f, y), new Vector2(w, 0.22f)), new Color(1f, 1f, 1f, Mathf.Lerp(0.5f, 0.06f, t)));
+            }
+            Sdf heap = Shape.SmoothUnion(Shape.Box(V(0f, -0.04f), new Vector2(1.16f, 0.16f), 0.06f), Shape.Ellipse(V(0f, -0.2f), new Vector2(0.6f, 0.24f)), 0.1f);
+            c.Ink(heap, Color.white);
+            // Yapının dibine düşen yumuşak gölge
+            c.Ink(Shape.Intersect(heap, Shape.Box(V(0f, 0.02f), new Vector2(1.3f, 0.06f))), new Color(0.75f, 0.75f, 0.75f, 0.6f));
+            // Toprağa gömülü birkaç taş ve kum tanesi
+            foreach (Vector4 r in new[] { new Vector4(-0.42f, -0.12f, 0.07f, 0.045f), new Vector4(0.38f, -0.16f, 0.08f, 0.05f), new Vector4(0.05f, -0.3f, 0.06f, 0.035f) })
+            {
+                Sdf stone = Shape.Ellipse(V(r.x, r.y), new Vector2(r.z, r.w));
+                c.Ink(Shape.Inflate(stone, 0.012f), Gray(0.62f));
+                c.Ink(stone, Gray(0.82f));
+                c.Ink(Shape.Ellipse(V(r.x - r.z * 0.25f, r.y + r.w * 0.3f), new Vector2(r.z * 0.45f, r.w * 0.3f)), Gray(0.95f));
+            }
+            for (int i = 0; i < 12; i++)
+                c.Ink(Shape.Circle(V(-0.5f + i * 0.09f, -0.1f - Mathf.PerlinNoise(i * 1.3f, 2f) * 0.3f), 0.01f), new Color(0.7f, 0.7f, 0.7f, 0.8f));
         }
 
         static void StoneCracks(ArtCanvas c, ArtPalette p)

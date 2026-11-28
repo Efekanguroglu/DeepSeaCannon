@@ -41,7 +41,11 @@ namespace CannonDeepSea.Combat
             float center = _bounds.center.x;
             float x;
             if (Random.value < enemySideChance)
-                x = projectile.Team == Team.Left ? Random.Range(center + 1f, _bounds.xMax - 1f) : Random.Range(_bounds.xMin + 1f, center - 1f);
+                {
+                // Rakip tarafa: atanın kalesinden uzak yarıya
+                float home = CannonDeepSea.AI.AiQueries.TryGetHeadquarters(projectile.Team, out var hq) ? hq.Center.x : center;
+                x = home < center ? Random.Range(center + 1f, _bounds.xMax - 1f) : Random.Range(_bounds.xMin + 1f, center - 1f);
+            }
             else
                 x = Random.Range(_bounds.xMin + 1f, _bounds.xMax - 1f);
 

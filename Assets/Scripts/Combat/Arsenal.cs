@@ -16,7 +16,14 @@ namespace CannonDeepSea.Combat
         [SerializeField] TeamWallet wallet;
         [SerializeField] List<WeaponDefinition> weapons = new List<WeaponDefinition>();
 
-        readonly Dictionary<WeaponDefinition, int>[] _levels = { new Dictionary<WeaponDefinition, int>(), new Dictionary<WeaponDefinition, int>() };
+        readonly Dictionary<WeaponDefinition, int>[] _levels = NewLevels();
+
+        static Dictionary<WeaponDefinition, int>[] NewLevels()
+        {
+            var levels = new Dictionary<WeaponDefinition, int>[Teams.Count];
+            for (int i = 0; i < levels.Length; i++) levels[i] = new Dictionary<WeaponDefinition, int>();
+            return levels;
+        }
 
         /// <summary>Sahnedeki tek silah dolabı.</summary>
         public static Arsenal Instance { get; private set; }
@@ -107,7 +114,7 @@ namespace CannonDeepSea.Combat
             return level * (1f + s_teamDamageBonus[(int)team]);
         }
 
-        static readonly float[] s_teamDamageBonus = new float[2];
+        static readonly float[] s_teamDamageBonus = new float[Teams.Count];
 
         /// <summary>Takımın tüm silahlarına eklenen hasar oranı (kaptan pasifi). 0.15 = %15.</summary>
         public static void SetTeamDamageBonus(Team team, float bonus) => s_teamDamageBonus[(int)team] = Mathf.Max(0f, bonus);

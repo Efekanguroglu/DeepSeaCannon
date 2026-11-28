@@ -1,12 +1,27 @@
 using CannonDeepSea.Buildings;
 using CannonDeepSea.Core;
+using UnityEngine;
 
 namespace CannonDeepSea.AI
 {
     /// <summary>Yapay zekanın sık sorduğu sorular: kalesi nerede, rakibi kim, cephe hangi yönde?</summary>
     public static class AiQueries
     {
-        public static Team Opponent(Team team) => team == Team.Left ? Team.Right : Team.Left;
+        /// <summary>En yakın, kalesi ayakta düşman takım; yoksa takımın kendisi.</summary>
+        public static Team Opponent(Team team)
+        {
+            TryGetHeadquarters(team, out Building home);
+            Vector2 from = home != null ? home.Center : Vector2.zero;
+            Team best = team;
+            float bestDistance = float.MaxValue;
+            foreach (Building building in Building.All)
+            {
+                if (building.Team == team || building.Definition == null || !building.Definition.isHeadquarters) continue;
+                float d = (building.Center - from).sqrMagnitude;
+                if (d < bestDistance) { bestDistance = d; best = building.Team; }
+            }
+            return best;
+        }
 
         public static bool TryGetHeadquarters(Team team, out Building headquarters)
         {

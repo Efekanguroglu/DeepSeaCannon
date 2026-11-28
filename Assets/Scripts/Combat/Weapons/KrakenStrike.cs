@@ -47,7 +47,7 @@ namespace CannonDeepSea.Combat
                 _tentacleScale = tentacle.localScale;
                 tentacle.localScale = new Vector3(_tentacleScale.x, 0f, _tentacleScale.z);
                 // Kendi tarafına bakan dokunaç ters dönmesin: düşmana doğru kıvrılsın
-                if (team == Team.Right) tentacle.localScale = new Vector3(-_tentacleScale.x, 0f, _tentacleScale.z);
+                if (CannonDeepSea.AI.AiQueries.TryGetHeadquarters(team, out var hq) && hq.Center.x > transform.position.x) tentacle.localScale = new Vector3(-_tentacleScale.x, 0f, _tentacleScale.z);
                 _tentacleScale.x = tentacle.localScale.x;
             }
             if (vortex != null) _vortexColor = vortex.color;

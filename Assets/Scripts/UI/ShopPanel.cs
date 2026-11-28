@@ -45,6 +45,13 @@ namespace CannonDeepSea.UI
 
         public bool IsOpen => _open;
 
+        void Awake()
+        {
+            // Şablon satır hiçbir durumda görünmesin
+            if (rowTemplate != null) rowTemplate.gameObject.SetActive(false);
+            if (panel != null) panel.SetActive(false);
+        }
+
         void Start()
         {
             _match = FindAnyObjectByType<MatchController>();
@@ -155,8 +162,8 @@ namespace CannonDeepSea.UI
             {
                 int level = arsenal.Level(team, row.Weapon);
                 int cost = arsenal.NextCost(team, row.Weapon);
-                row.Level.text = level == 0 ? "Kilitli" : "Seviye " + level + " / " + row.Weapon.MaxLevel;
-                row.Label.text = cost < 0 ? "En üst seviye" : (level == 0 ? "Aç  · " : "Güçlendir  · ") + cost + " inci";
+                row.Level.text = level == 0 ? "KİLİTLİ" : "SEVİYE " + level + " / " + row.Weapon.MaxLevel;
+                row.Label.text = cost < 0 ? "EN ÜST" : (level == 0 ? "AÇ  " : "GÜÇLENDİR  ") + cost;
                 row.Button.interactable = cost >= 0 && (arsenal.Wallet == null || arsenal.Wallet.CanAfford(team, cost));
                 row.Icon.color = level == 0 ? new Color(0.55f, 0.6f, 0.7f, 0.8f) : Color.white;
             }

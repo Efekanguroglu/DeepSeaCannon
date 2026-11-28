@@ -36,6 +36,8 @@ namespace CannonDeepSea.EditorTools
             BuildDock(canvas.transform, controller);
             PlaceHint(canvas.transform);
             TuneRadial(canvas.transform);
+            BuildArmory(canvas.transform);
+            BuildCurrent(canvas.transform);
             ApplyFonts(SceneManager.GetActiveScene());
 
             EditorSceneManager.MarkSceneDirty(SceneManager.GetActiveScene());
@@ -110,6 +112,157 @@ namespace CannonDeepSea.EditorTools
             so.FindProperty("bubbleTemplate").objectReferenceValue = bubble.rectTransform;
             so.FindProperty("info").objectReferenceValue = info;
             so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        static Vector2 TL(float x, float y, float w, float h) => new Vector2(x + w * 0.5f, -(y + h * 0.5f));
+        static readonly Vector2 TopLeft = new Vector2(0f, 1f);
+
+        /// <summary>Bay Yengeç'in Cephanesi: Batık Pazarı'nın tarzında, silah kartlı oyun içi dükkân.</summary>
+        static void BuildArmory(Transform canvas)
+        {
+            ShopPanel shop = canvas.GetComponentInChildren<ShopPanel>(true);
+            if (shop == null) return;
+            Transform root = shop.transform;
+            for (int i = root.childCount - 1; i >= 0; i--) Object.DestroyImmediate(root.GetChild(i).gameObject);
+
+            RectTransform overlay = UiKit.Stretch("Pencere", root);
+            var dim = overlay.gameObject.AddComponent<Image>();
+            dim.color = new Color(0.01f, 0.04f, 0.08f, 0.55f);
+            Image window = UiKit.Sliced("Çerçeve", overlay, Center, Vector2.zero, new Vector2(1200f, 700f), "Arayuz/Panel");
+
+            // Sol: dükkâncı ve konuşma balonu
+            Image crab = UiKit.Image("Bay Yengeç", window.transform, TopLeft, new Vector2(196f, -430f), new Vector2(330f, 340f), Color.white, UiKit.Art("Pazar/BayYengec"));
+            crab.raycastTarget = false;
+            // Yengeç tezgâhın arkasında durur
+            Image counter = UiKit.Image("Tezgâh", window.transform, TopLeft, new Vector2(196f, -540f), new Vector2(390f, 186f), Color.white, UiKit.Art("Pazar/Tezgah On"));
+            counter.raycastTarget = false;
+            Text counterSign = UiKit.Title("Tabela", counter.transform, "CEPHANE", 21, new Color(0.36f, 0.22f, 0.15f, 1f), Center, new Vector2(0f, 1f), new Vector2(130f, 28f), TextAnchor.MiddleCenter, true);
+            counterSign.raycastTarget = false;
+            Image bubble = UiKit.Sliced("Balon", window.transform, TopLeft, new Vector2(196f, -150f), new Vector2(330f, 130f), "Arayuz/Balon");
+            bubble.raycastTarget = false;
+            Image tail = UiKit.Image("Balon Kuyruğu", window.transform, TopLeft, new Vector2(170f, -228f), new Vector2(64f, 43f), Color.white, UiKit.Art("Arayuz/BalonKuyrugu"));
+            tail.raycastTarget = false;
+            Text speech = UiKit.Text("Söz", bubble.transform, "Hoş geldin kaptan!", 21, UiKit.Ink, Center, Vector2.zero, new Vector2(296f, 110f), TextAnchor.MiddleCenter, true);
+
+            // Başlık ve inci sayacı
+            Text kicker = UiKit.Text("Üst Başlık", window.transform, UiKit.Spaced("SİLAHLARINI GÜÇLENDİR"), 18, UiKit.Mint, TopLeft, TL(392f, 34f, 520f, 24f), new Vector2(520f, 24f), TextAnchor.MiddleLeft);
+            kicker.font = UiKit.HeadFont;
+            UiKit.Title("Başlık", window.transform, "BAY YENGEÇ'İN CEPHANESİ", 58, UiKit.Cream, TopLeft, TL(388f, 56f, 640f, 66f), new Vector2(640f, 66f));
+            Image purse = UiKit.Sliced("İnci Kesesi", window.transform, new Vector2(1f, 1f), new Vector2(-130f, -64f), new Vector2(200f, 64f), "Arayuz/Kart");
+            UiKit.Image("İnci", purse.transform, new Vector2(0f, 0.5f), new Vector2(36f, 0f), new Vector2(38f, 38f), Color.white, UiKit.Art("Ciftlik/Inci")).raycastTarget = false;
+            Text pearls = UiKit.Text("Sayı", purse.transform, "0 inci", 26, UiKit.Cream, Center, new Vector2(22f, 0f), new Vector2(140f, 40f), TextAnchor.MiddleLeft, true);
+
+            // Silah kartları (kaydırılabilir iki sütun)
+            RectTransform viewport = UiKit.Rect("Liste", window.transform, TopLeft, TL(380f, 140f, 790f, 500f), new Vector2(790f, 500f));
+            viewport.gameObject.AddComponent<RectMask2D>();
+            viewport.gameObject.AddComponent<Image>().color = new Color(0f, 0f, 0f, 0f);
+            RectTransform content = UiKit.Rect("İçerik", viewport, TopLeft, Vector2.zero, new Vector2(790f, 100f));
+            content.anchorMin = new Vector2(0f, 1f);
+            content.anchorMax = new Vector2(1f, 1f);
+            content.pivot = new Vector2(0.5f, 1f);
+            content.anchoredPosition = Vector2.zero;
+            content.sizeDelta = new Vector2(0f, 100f);
+            var grid = content.gameObject.AddComponent<GridLayoutGroup>();
+            grid.cellSize = new Vector2(386f, 152f);
+            grid.spacing = new Vector2(14f, 14f);
+            grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+            grid.constraintCount = 2;
+            content.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            var scroll = viewport.gameObject.AddComponent<ScrollRect>();
+            scroll.content = content;
+            scroll.viewport = viewport;
+            scroll.horizontal = false;
+            scroll.movementType = ScrollRect.MovementType.Clamped;
+            scroll.scrollSensitivity = 32f;
+
+            Image card = UiKit.Sliced("Satır Şablonu", content, TopLeft, Vector2.zero, new Vector2(386f, 152f), "Arayuz/Kart");
+            Image disk = UiKit.Image("Disk", card.transform, TopLeft, new Vector2(62f, -66f), new Vector2(96f, 96f), new Color(0.16f, 0.36f, 0.4f, 1f), UiKit.Art("Arayuz/IkonDaire"));
+            disk.raycastTarget = false;
+            Image icon = UiKit.Image("Simge", card.transform, TopLeft, new Vector2(62f, -66f), new Vector2(80f, 80f), Color.white, UiKit.Art("Arayuz/Kabarcik"));
+            icon.raycastTarget = false;
+            Text name = UiKit.Text("Ad", card.transform, "Silah", 22, UiKit.Cream, TopLeft, TL(122f, 14f, 252f, 28f), new Vector2(252f, 28f), TextAnchor.MiddleLeft, true);
+            name.horizontalOverflow = HorizontalWrapMode.Overflow;
+            Text info = UiKit.Text("Bilgi", card.transform, "Açıklama", 14, new Color(0.80f, 0.90f, 0.92f, 1f), TopLeft, TL(122f, 44f, 252f, 52f), new Vector2(252f, 52f), TextAnchor.UpperLeft);
+            info.lineSpacing = 0.92f;
+            Text level = UiKit.Text("Seviye", card.transform, "KİLİTLİ", 16, UiKit.Accent, TopLeft, TL(16f, 116f, 100f, 24f), new Vector2(100f, 24f), TextAnchor.MiddleCenter);
+            level.font = UiKit.HeadFont;
+            Button buy = UiKit.Button("Düğme", card.transform, "", TopLeft, TL(196f, 100f, 176f, 42f), new Vector2(176f, 42f));
+            Text label = UiKit.Text("Etiket", buy.transform, "GÜÇLENDİR 50", 19, UiKit.Cream, Center, Vector2.zero, new Vector2(170f, 40f));
+            label.font = UiKit.HeadFont;
+
+            Text footer = UiKit.Text("Kapat", window.transform, UiKit.Spaced("C YA DA ESC: KAPAT"), 15, new Color(0.55f, 0.88f, 0.80f, 0.8f), new Vector2(0.5f, 0f), new Vector2(0f, 26f), new Vector2(600f, 24f));
+            footer.font = UiKit.HeadFont;
+
+            var so = new SerializedObject(shop);
+            so.FindProperty("panel").objectReferenceValue = overlay.gameObject;
+            so.FindProperty("rowTemplate").objectReferenceValue = card.rectTransform;
+            so.FindProperty("speech").objectReferenceValue = speech;
+            so.FindProperty("pearls").objectReferenceValue = pearls;
+            so.FindProperty("shopkeeper").objectReferenceValue = crab.rectTransform;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            overlay.gameObject.SetActive(false);
+        }
+
+        /// <summary>Sağ üst köşede akıntı göstergesi; dünyada akıntıyla süzülen su çizgileri.</summary>
+        static void BuildCurrent(Transform canvas)
+        {
+            Remove(canvas, "Akıntı Göstergesi");
+            // Eski dalga çizgisini kapat
+            foreach (CurrentIndicator old in Object.FindObjectsByType<CurrentIndicator>(FindObjectsInactive.Include))
+                old.gameObject.SetActive(false);
+            var water = Object.FindAnyObjectByType<CannonDeepSea.EnvironmentSystem.WaterCurrent>();
+
+            // Sade gösterge: kutusuz, ince dalgalı ok ve küçük yazı; asıl akıntı sudaki çizgilerden okunur
+            RectTransform box = UiKit.Rect("Akıntı Göstergesi", canvas, new Vector2(1f, 1f), new Vector2(-96f, -46f), new Vector2(160f, 64f));
+            Image arrow = UiKit.Image("Ok", box, Center, new Vector2(0f, 8f), new Vector2(74f, 44f), Color.white, UiKit.Art("Arayuz/AkintiOku"));
+            arrow.raycastTarget = false;
+            Text label = UiKit.Text("Yazı", box, "Durgun", 14, new Color(0.85f, 0.95f, 0.96f, 0.8f), Center, new Vector2(0f, -20f), new Vector2(160f, 20f));
+            label.font = UiKit.HeadFont;
+            label.gameObject.AddComponent<Outline>().effectColor = new Color(0.02f, 0.08f, 0.12f, 0.6f);
+
+            var gauge = box.gameObject.AddComponent<CurrentGauge>();
+            var so = new SerializedObject(gauge);
+            so.FindProperty("current").objectReferenceValue = water;
+            so.FindProperty("arrow").objectReferenceValue = arrow.rectTransform;
+            so.FindProperty("arrowImage").objectReferenceValue = arrow;
+            so.FindProperty("bars").arraySize = 0;
+            so.FindProperty("label").objectReferenceValue = label;
+            so.FindProperty("calm").colorValue = new Color(0.8f, 0.9f, 0.94f, 0.45f);
+            so.FindProperty("strong").colorValue = new Color(0.78f, 0.95f, 1f, 0.85f);
+            so.ApplyModifiedPropertiesWithoutUndo();
+
+            // Dünyada akıntı çizgileri
+            GameObject old2 = GameObject.Find("Akıntı Çizgileri");
+            if (old2 != null) Object.DestroyImmediate(old2);
+            var go = new GameObject("Akıntı Çizgileri", typeof(ParticleSystem));
+            var ps = go.GetComponent<ParticleSystem>();
+            var main = ps.main;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(2.5f, 4.5f);
+            main.startSpeed = 0f;
+            main.startSize = new ParticleSystem.MinMaxCurve(0.04f, 0.09f);
+            main.startColor = new Color(0.85f, 0.97f, 1f, 0.22f);
+            main.maxParticles = 250;
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            var shape = ps.shape;
+            shape.shapeType = ParticleSystemShapeType.Box;
+            var col = ps.colorOverLifetime;
+            col.enabled = true;
+            var grad = new Gradient();
+            grad.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
+                new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.25f), new GradientAlphaKey(1f, 0.7f), new GradientAlphaKey(0f, 1f) });
+            col.color = grad;
+            var r = go.GetComponent<ParticleSystemRenderer>();
+            r.renderMode = ParticleSystemRenderMode.Stretch;
+            r.lengthScale = 2f;
+            r.velocityScale = 0.2f;
+            r.sortingOrder = 3;
+            var mat = AssetDatabase.LoadAssetAtPath<Material>("Assets/Materials/Effects/Efekt_Nokta_Isik.mat");
+            if (mat == null) foreach (string guid in AssetDatabase.FindAssets("Efekt_Nokta_Isik t:Material")) mat = AssetDatabase.LoadAssetAtPath<Material>(AssetDatabase.GUIDToAssetPath(guid));
+            if (mat != null) r.sharedMaterial = mat;
+            var streaks = go.AddComponent<CannonDeepSea.Effects.CurrentStreaks>();
+            var sso = new SerializedObject(streaks);
+            sso.FindProperty("current").objectReferenceValue = water;
+            sso.ApplyModifiedPropertiesWithoutUndo();
         }
 
         static void PlaceHint(Transform canvas)

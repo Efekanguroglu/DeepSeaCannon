@@ -123,8 +123,10 @@ namespace CannonDeepSea.Economy
         {
             OreStone stone = Instantiate(stonePrefab, new Vector3(point.x, point.y, 0f), Quaternion.identity, transform);
             stone.name = "İnci Taşı";
-            float size = Mathf.Lerp(0.85f, 1.2f, Mathf.InverseLerp(pearls.x, pearls.y, amount));
+            // Büyüklü küçüklü: inci miktarına göre ve biraz da rastgele; hafif eğik oturur
+            float size = Mathf.Lerp(0.7f, 1.55f, Mathf.InverseLerp(pearls.x, pearls.y, amount)) * Random.Range(0.85f, 1.15f);
             stone.transform.localScale = new Vector3(mirrored ? -size : size, size, 1f);
+            stone.transform.localRotation = Quaternion.Euler(0f, 0f, Random.Range(-18f, 18f));
             stone.Setup(amount);
             _spawned.Add(stone);
         }

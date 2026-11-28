@@ -52,7 +52,7 @@ namespace CannonDeepSea.Meta
         {
             RivalStrategy = null;
             if (!MatchSetup.HasSetup || catalog == null) return;
-            var builders = FindObjectsByType<BuildController>(FindObjectsSortMode.None);
+            var builders = FindObjectsByType<BuildController>();
 
             List<BuildingDefinition> player = MatchSetup.PlayerDeck;
             if (player != null && player.Count > 0)
@@ -65,7 +65,7 @@ namespace CannonDeepSea.Meta
             RivalStrategy = catalog.strategies[Random.Range(0, catalog.strategies.Count)];
             List<BuildingDefinition> rival = RivalStrategy.buildings;
             foreach (BuildController b in builders) if (b.Team == Team.Right) b.UseSlots(rival);
-            foreach (AiBuilder ai in FindObjectsByType<AiBuilder>(FindObjectsSortMode.None)) if (ai.Team == Team.Right) ai.Restrict(rival);
+            foreach (AiBuilder ai in FindObjectsByType<AiBuilder>()) if (ai.Team == Team.Right) ai.Restrict(rival);
             Grant(Team.Right, rival);
         }
 

@@ -28,22 +28,32 @@ namespace CannonDeepSea.EditorTools
             Directory.CreateDirectory(MusicFolder);
             Directory.CreateDirectory("Assets/Data/Audio");
 
-            Write(SfxFolder + "Patlama_Kucuk.wav", Explosion(0.9f, 72f, 0.7f, 6), Rate);
-            Write(SfxFolder + "Patlama_Buyuk.wav", Explosion(2.0f, 48f, 1f, 14), Rate);
-            Write(SfxFolder + "Atis.wav", Shot(), Rate);
-            Write(SfxFolder + "Insa.wav", Build(), Rate);
-            Write(SfxFolder + "Savusturma.wav", Parry(), Rate);
-            Write(SfxFolder + "Sok.wav", Zap(), Rate);
-            Write(SfxFolder + "Yapi_Yikildi.wav", Collapse(), Rate);
-            Write(SfxFolder + "Yukseltme.wav", Arpeggio(new[] { 523.3f, 659.3f, 784f, 1046.5f }, 0.11f, 0.55f), Rate);
-            Write(SfxFolder + "Satin_Alma.wav", Arpeggio(new[] { 1318.5f, 1760f }, 0.09f, 0.4f), Rate);
-            Write(SfxFolder + "Inci.wav", Arpeggio(new[] { 1046.5f, 1568f, 2093f }, 0.06f, 0.45f), Rate);
-            Write(SfxFolder + "Yetenek.wav", Shimmer(), Rate);
-            Write(SfxFolder + "Tik.wav", Click(), Rate);
-            Write(SfxFolder + "Zafer.wav", Arpeggio(new[] { 392f, 523.3f, 659.3f, 784f, 1046.5f }, 0.16f, 1.3f, true), Rate);
-            Write(SfxFolder + "Yenilgi.wav", Arpeggio(new[] { 440f, 349.2f, 293.7f, 220f }, 0.24f, 1.3f, true), Rate);
-            Write(MusicFolder + "Derin_Menu.wav", Ambient(new[] { new[] { 220f, 261.6f, 329.6f }, new[] { 174.6f, 220f, 261.6f }, new[] { 196f, 246.9f, 293.7f }, new[] { 164.8f, 207.7f, 246.9f } }, 8f, 0.9f), 22050);
-            Write(MusicFolder + "Derin_Savas.wav", Ambient(new[] { new[] { 146.8f, 220f, 293.7f }, new[] { 130.8f, 196f, 261.6f }, new[] { 116.5f, 174.6f, 233.1f }, new[] { 130.8f, 196f, 246.9f } }, 6f, 1.4f), 22050);
+            // Hepsi "Chill" zincirinden geçer: yumuşak alçak geçiren, hafif doygunluk ve su altı yankısı
+            Write(SfxFolder + "Patlama_Kucuk.wav", Chill(Explosion(0.9f, 64f, 0.7f, 8), 0.35f, 0.55f, 0.8f), Rate);
+            Write(SfxFolder + "Patlama_Buyuk.wav", Chill(Explosion(2.0f, 44f, 1f, 16), 0.25f, 0.6f, 0.85f), Rate);
+            Write(SfxFolder + "Atis.wav", Chill(Shot(), 0.4f, 0.35f, 0.6f), Rate);
+            Write(SfxFolder + "Insa.wav", Chill(Kalimba(new[] { 392f, 587.3f }, 0.08f, 0.6f, 0.5f), 0.5f, 0.45f, 0.55f), Rate);
+            Write(SfxFolder + "Savusturma.wav", Chill(Parry(), 0.45f, 0.4f, 0.6f), Rate);
+            Write(SfxFolder + "Sok.wav", Chill(Zap(), 0.3f, 0.35f, 0.5f), Rate);
+            Write(SfxFolder + "Yapi_Yikildi.wav", Chill(Collapse(), 0.3f, 0.55f, 0.75f), Rate);
+            Write(SfxFolder + "Yukseltme.wav", Chill(Kalimba(new[] { 523.3f, 659.3f, 784f, 987.8f }, 0.1f, 0.9f, 0.55f), 0.55f, 0.55f, 0.6f), Rate);
+            Write(SfxFolder + "Satin_Alma.wav", Chill(Kalimba(new[] { 880f, 1174.7f }, 0.09f, 0.7f, 0.5f), 0.55f, 0.45f, 0.5f), Rate);
+            Write(SfxFolder + "Inci.wav", Chill(Kalimba(new[] { 1174.7f, 1568f }, 0.06f, 0.5f, 0.35f), 0.6f, 0.4f, 0.45f), Rate);
+            Write(SfxFolder + "Yetenek.wav", Chill(Shimmer(), 0.45f, 0.6f, 0.6f), Rate);
+            Write(SfxFolder + "Tik.wav", Chill(Kalimba(new[] { 1318.5f }, 0.05f, 0.18f, 0.3f), 0.6f, 0.2f, 0.35f), Rate);
+            Write(SfxFolder + "Zafer.wav", Chill(Kalimba(new[] { 392f, 493.9f, 587.3f, 740f, 784f, 987.8f }, 0.17f, 2.2f, 0.6f), 0.5f, 0.7f, 0.7f), Rate);
+            Write(SfxFolder + "Yenilgi.wav", Chill(Kalimba(new[] { 440f, 392f, 329.6f, 261.6f }, 0.28f, 2.2f, 0.55f), 0.4f, 0.7f, 0.7f), Rate);
+            // Lo-fi müzik: Rhodes benzeri caz akorları, yumuşak davul, plak cızırtısı ve kabarcıklar
+            Write(MusicFolder + "Derin_Menu.wav", Lofi(new[]
+            {
+                new[] { 146.8f, 220f, 261.6f, 329.6f }, new[] { 196f, 246.9f, 293.7f, 370f },
+                new[] { 164.8f, 246.9f, 293.7f, 392f }, new[] { 220f, 261.6f, 329.6f, 392f }
+            }, 72f, 0.55f, 3), 22050);
+            Write(MusicFolder + "Derin_Savas.wav", Lofi(new[]
+            {
+                new[] { 110f, 164.8f, 196f, 261.6f }, new[] { 146.8f, 174.6f, 220f, 261.6f },
+                new[] { 130.8f, 164.8f, 196f, 246.9f }, new[] { 123.5f, 155.6f, 185f, 246.9f }
+            }, 84f, 0.8f, 7), 22050);
             AssetDatabase.Refresh();
 
             var lib = AssetDatabase.LoadAssetAtPath<SfxLibrary>(LibraryPath);
@@ -307,6 +317,141 @@ namespace CannonDeepSea.EditorTools
         }
 
         // ---------------- Yardımcılar ----------------
+
+        /// <summary>
+        /// "Chill" zinciri: alçak geçiren (k: 0 boğuk – 1 açık), yumuşak doygunluk ve kısa su altı yankısı
+        /// (Schroeder: paralel tarak + ardışık tüm geçiren). wet: yankı oranı, peak: son seviye.
+        /// </summary>
+        static float[] Chill(float[] dry, float k, float wet, float peak)
+        {
+            float[] b = LowPass(dry, Mathf.Lerp(0.08f, 0.6f, k));
+            for (int i = 0; i < b.Length; i++) b[i] = (float)Math.Tanh(b[i] * 1.4f) / 1.1f;
+            int tail = (int)(0.9f * Rate);
+            var output = new float[b.Length + tail];
+            int[] combs = { 1557, 1617, 1491, 1422 };
+            foreach (int d in combs)
+            {
+                var line = new float[d];
+                int idx = 0;
+                float lp = 0f;
+                for (int i = 0; i < output.Length; i++)
+                {
+                    float x = i < b.Length ? b[i] : 0f;
+                    float y = line[idx];
+                    lp += (y - lp) * 0.35f;
+                    line[idx] = x + lp * 0.78f;
+                    idx = (idx + 1) % d;
+                    output[i] += y * 0.25f;
+                }
+            }
+            foreach (int d in new[] { 225, 556 })
+            {
+                var line = new float[d];
+                int idx = 0;
+                for (int i = 0; i < output.Length; i++)
+                {
+                    float x = output[i];
+                    float y = line[idx];
+                    line[idx] = x + y * 0.5f;
+                    output[i] = y - x * 0.5f;
+                    idx = (idx + 1) % d;
+                }
+            }
+            for (int i = 0; i < output.Length; i++)
+                output[i] = (i < b.Length ? b[i] * (1f - wet * 0.5f) : 0f) + output[i] * wet;
+            // Sessiz kuyruğu kes
+            int end = output.Length;
+            while (end > b.Length && Mathf.Abs(output[end - 1]) < 0.0005f) end--;
+            Array.Resize(ref output, end);
+            for (int i = 0; i < 256 && i < output.Length; i++) output[output.Length - 1 - i] *= i / 256f;
+            return Normalize(output, peak);
+        }
+
+        /// <summary>Kalimba / marimba benzeri yumuşak, tahta tınılı notalar.</summary>
+        static float[] Kalimba(float[] notes, float step, float tail, float gain)
+        {
+            float[] b = Buffer(step * notes.Length + tail);
+            for (int n = 0; n < notes.Length; n++)
+            {
+                int s0 = (int)(n * step * Rate);
+                float f = notes[n];
+                for (int i = 0; s0 + i < b.Length; i++)
+                {
+                    float t = i / (float)Rate;
+                    float env = Mathf.Exp(-t * 5.5f) * Mathf.Clamp01(t * 600f);
+                    float tone = Mathf.Sin(2f * Mathf.PI * f * t) + 0.35f * Mathf.Sin(2f * Mathf.PI * f * 3.01f * t) * Mathf.Exp(-t * 18f)
+                               + 0.12f * Mathf.Sin(2f * Mathf.PI * f * 5.4f * t) * Mathf.Exp(-t * 40f);
+                    b[s0 + i] += tone * env * gain;
+                }
+            }
+            return b;
+        }
+
+        /// <summary>
+        /// Lo-fi döngü: her akor bir ölçü, Rhodes benzeri (tremololu, çan kısmili) akorlar, yumuşak kick ve
+        /// fırça hi-hat (sallantılı), alçak geçiren, plak cızırtısı ve ara sıra kabarcık. 16 ölçü sürer.
+        /// </summary>
+        static float[] Lofi(float[][] chords, float bpm, float drums, int seed)
+        {
+            const int rate = 22050;
+            s_rng = new System.Random(seed);
+            float beat = 60f / bpm, bar = beat * 4f;
+            int bars = 16;
+            float[] b = new float[Mathf.CeilToInt(bar * bars * rate)];
+            for (int i = 0; i < b.Length; i++)
+            {
+                float t = i / (float)rate;
+                int barIndex = (int)(t / bar);
+                float inBar = t - barIndex * bar;
+                float[] chord = chords[barIndex % chords.Length];
+                float trem = 1f + 0.18f * Mathf.Sin(2f * Mathf.PI * 4.2f * t);
+                float env = Mathf.Exp(-inBar * 0.55f) * Mathf.Clamp01(inBar * 40f) * 0.8f + 0.2f;
+                float keys = 0f;
+                for (int k = 0; k < chord.Length; k++)
+                {
+                    float f = chord[k] * (1f + 0.0015f * Mathf.Sin(t * 0.7f + k));
+                    keys += Mathf.Sin(2f * Mathf.PI * f * t) + 0.18f * Mathf.Sin(2f * Mathf.PI * f * 2f * t) * Mathf.Exp(-inBar * 3f);
+                }
+                b[i] = keys / chord.Length * env * trem * 0.5f;
+                // Bas: akorun kökü bir oktav aşağıda, vuruşlarda nabız
+                float inBeat = inBar % beat;
+                b[i] += Mathf.Sin(2f * Mathf.PI * chord[0] * 0.5f * t) * Mathf.Exp(-inBeat * 2.5f) * 0.28f;
+            }
+            // Davul: 1 ve 3'te kick (2.5 vuruşta ek), 2 ve 4'te yumuşak snare, sallantılı sekizlik hi-hat
+            float hatLp = 0f, snareLp = 0f;
+            for (int barIndex = 0; barIndex < bars; barIndex++)
+            {
+                for (int e = 0; e < 8; e++)
+                {
+                    float swing = e % 2 == 1 ? beat * 0.16f : 0f;
+                    float at = barIndex * bar + e * beat * 0.5f + swing;
+                    int s0 = (int)(at * rate);
+                    bool kick = e == 0 || e == 4 || (e == 5 && barIndex % 2 == 1);
+                    bool snare = e == 2 || e == 6;
+                    for (int i = 0; i < rate * 0.4f && s0 + i < b.Length; i++)
+                    {
+                        float t = i / (float)rate;
+                        float v = 0f;
+                        if (kick) v += Mathf.Sin(2f * Mathf.PI * (52f + 60f * Mathf.Exp(-t * 30f)) * t) * Mathf.Exp(-t * 9f) * 0.7f;
+                        if (snare) { snareLp += (Noise() - snareLp) * 0.25f; v += snareLp * Mathf.Exp(-t * 16f) * 0.45f; }
+                        if (t < 0.06f) { hatLp += (Noise() - hatLp) * 0.6f; v += (Noise() - hatLp) * Mathf.Exp(-t * 70f) * (e % 2 == 0 ? 0.12f : 0.08f); }
+                        b[s0 + i] += v * drums;
+                    }
+                }
+            }
+            // Plak cızırtısı ve kabarcıklar
+            for (int i = 0; i < b.Length; i++)
+            {
+                if (Rand() < 0.0006f) b[i] += Noise() * 0.25f;
+                b[i] += Noise() * 0.006f;
+            }
+            for (int k = 0; k < bars * 3; k++) Bubble(b, Rand() * (b.Length / (float)rate - 0.3f), Rand(), 0.08f, rate);
+            // Boğuk su altı rengi ve döngü uçlarında yumuşak geçiş
+            b = LowPass(b, 0.22f);
+            int fade = rate / 20;
+            for (int i = 0; i < fade; i++) { b[i] *= i / (float)fade; b[b.Length - 1 - i] *= i / (float)fade; }
+            return Normalize(b, 0.7f);
+        }
 
         static float[] LowPass(float[] b, float k)
         {

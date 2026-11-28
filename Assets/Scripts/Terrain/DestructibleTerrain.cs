@@ -135,6 +135,25 @@ public TerrainGrid Grid { get; private set; }
             return true;
         }
 
+        /// <summary>
+        /// Dünya koordinatında bir yapının altını zeminle doldurur: [left, right] arası, bottomY'den aşağı.
+        /// Yapı ile yamaç arasında boşluk kalmaz; zemin kendi dokusuyla yapının altına yığılır.
+        /// </summary>
+        public bool FillUnder(float left, float right, float bottomY, float feather = 0.6f)
+        {
+            if (Grid == null) return false;
+            Vector2 a = WorldToCell(new Vector2(left, bottomY));
+            Vector2 b = WorldToCell(new Vector2(right, bottomY));
+            int featherCells = Mathf.RoundToInt(feather / settings.cellSize);
+            RectInt changed = Grid.FillMound(Mathf.FloorToInt(a.x), Mathf.CeilToInt(b.x), Mathf.FloorToInt(a.y) - 1,
+                featherCells, 1.2f, Mathf.RoundToInt(4f / settings.cellSize));
+            if (changed.width == 0) return false;
+            if (_view != null) _view.Refresh();
+            RebuildChunks(changed);
+            Changed?.Invoke(changed);
+            return true;
+        }
+
         public bool IsSolidAt(Vector2 world)
         {
             if (Grid == null) return false;

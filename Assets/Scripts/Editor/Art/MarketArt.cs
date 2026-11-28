@@ -47,6 +47,7 @@ namespace CannonDeepSea.EditorTools.Art
             Save("Pazar/Tezgah", new Rect(-3.2f, -2.07f, 6.4f, 4.14f), Stall);
             Save("Pazar/Tabela", new Rect(-1.5f, -0.32f, 3.0f, 0.64f), Sign);
             Save("Pazar/BayYengec", new Rect(-1.65f, -1.7f, 3.3f, 3.4f), Shopkeeper);
+            Save("Pazar/Tezgah On", new Rect(-1.95f, -0.82f, 3.9f, 1.86f), Counter);
             Save("Pazar/Etiket", new Rect(-0.34f, -0.24f, 0.68f, 0.58f), Tag);
             Save("Pazar/Vitrin", new Rect(-0.7f, -0.7f, 1.4f, 1.4f), c => c.Glow(V(0f, 0f), 0.68f, A(P.glowWarm, 0.55f)));
             Save("Arayuz/HaritaRulosu", new Rect(-0.42f, -0.42f, 0.84f, 0.84f), MapScroll);
@@ -57,6 +58,7 @@ namespace CannonDeepSea.EditorTools.Art
             Slice("Arayuz/Dugme", 0.16f, 0.026f, C(0.12f, 0.31f, 0.36f), 0.97f, C(0.93f, 0.84f, 0.62f), C(0.17f, 0.40f, 0.44f));
             Slice("Arayuz/Balon", 0.2f, 0.035f, C(0.99f, 0.95f, 0.85f), 1f, C(0.42f, 0.27f, 0.20f), null);
             Save("Arayuz/BalonKuyrugu", new Rect(-0.3f, -0.36f, 0.6f, 0.4f), BubbleTail);
+            Save("Arayuz/AkintiOku", new Rect(-0.5f, -0.3f, 1f, 0.6f), CurrentArrow);
             Save("Arayuz/IkonDaire", new Rect(-0.42f, -0.42f, 0.84f, 0.84f), IconDisk);
 
             AssetDatabase.SaveAssets();
@@ -372,6 +374,104 @@ namespace CannonDeepSea.EditorTools.Art
             c.Part(Shape.Intersect(Shape.Inflate(crown, 0.01f), Shape.Box(V(0f, 1.11f), V(1.4f, 0.13f))), C(0.72f, 0.24f, 0.2f), Flat(0.014f));
         }
 
+        // ---------------- Dükkâncının tezgâhı (önünde durur) ----------------
+
+        /// <summary>
+        /// Bay Yengeç'in tezgâhı: ters çevrilmiş eski bir sandal. Kaburgaları ve omurgası görünen eğri
+        /// tahtalar, üstünde çapraz iki kürek, yamru tahta bir tabela ipte asılı; gövdeye yapışmış
+        /// deniz yıldızı, midyeler ve sarılmış halat. Üstünde pirinç dükkân zili, inci kavanozu ve altın yığını.
+        /// </summary>
+        static void Counter(ArtCanvas c)
+        {
+            Color plank = C(0.50f, 0.34f, 0.24f), plankDark = C(0.34f, 0.22f, 0.17f), plankLight = C(0.66f, 0.48f, 0.33f);
+            Color paint = C(0.20f, 0.42f, 0.44f), paintChip = C(0.55f, 0.40f, 0.30f);
+            Color rope = C(0.82f, 0.68f, 0.44f), ropeDark = C(0.56f, 0.42f, 0.26f);
+
+            // Üstteki eşyalar (gövdenin arkasında kalanlar önce)
+            // Çapraz kürekler
+            c.Part(Shape.Union(Shape.Segment(V(-1.5f, 0.05f), V(-0.7f, 0.85f), 0.03f), Shape.Ellipse(V(-0.68f, 0.88f), new Vector2(0.07f, 0.16f))), plankLight, Small);
+            c.Part(Shape.Union(Shape.Segment(V(-0.75f, 0.05f), V(-1.45f, 0.8f), 0.03f), Shape.Ellipse(V(-1.48f, 0.83f), new Vector2(0.07f, 0.16f))), plankLight, Small);
+            // İnci kavanozu
+            Sdf jar = Shape.Box(V(1.32f, 0.33f), new Vector2(0.34f, 0.42f), 0.1f);
+            c.Part(jar, C(0.62f, 0.82f, 0.82f), Small);
+            for (int i = 0; i < 7; i++)
+                c.Part(Shape.Circle(V(1.22f + (i % 3) * 0.1f, 0.2f + (i / 3) * 0.08f), 0.045f), P.pearl, Flat(0.008f));
+            c.Ink(Shape.Box(V(1.24f, 0.38f), new Vector2(0.05f, 0.28f), 0.025f), A(Color.white, 0.5f), jar);
+            c.Part(Shape.Box(V(1.32f, 0.57f), new Vector2(0.26f, 0.08f), 0.02f), plankDark, Small);
+            // Pirinç dükkân zili
+            c.Part(Shape.Ellipse(V(0.72f, 0.14f), new Vector2(0.15f, 0.04f)), P.brassDark, Small);
+            c.Part(Shape.Intersect(Shape.Circle(V(0.72f, 0.15f), 0.12f), Shape.Box(V(0.72f, 0.24f), new Vector2(0.3f, 0.2f))), P.brass, Small);
+            c.Part(Shape.Circle(V(0.72f, 0.3f), 0.025f), P.brassDark, Flat(0.008f));
+            c.Ink(Shape.Ellipse(V(0.68f, 0.21f), new Vector2(0.03f, 0.05f)), A(Color.white, 0.7f));
+            // Altın yığını
+            for (int i = 0; i < 3; i++)
+                c.Part(Shape.Ellipse(V(0.3f, 0.15f + i * 0.05f), new Vector2(0.12f, 0.04f)), P.brass, new Style(0.01f, 0.02f, 0.01f, 0.6f));
+
+            // Ters sandal: üstü düz (sandalın altı), altı kavisli (küpeşte)
+            Sdf hull = Shape.SmoothUnion(
+                Shape.Polygon(V(-1.82f, 0.1f), V(1.82f, 0.1f), V(1.62f, -0.36f), V(1.2f, -0.62f), V(-1.2f, -0.62f), V(-1.62f, -0.36f)),
+                Shape.Box(V(0f, 0.06f), new Vector2(3.7f, 0.1f), 0.04f), 0.04f);
+            c.Part(hull, plank, Big);
+            Sdf inside = Shape.Inflate(hull, -0.03f);
+            // Kavisli bindirme tahtaları
+            for (int i = 0; i < 5; i++)
+            {
+                float y = 0.0f - i * 0.13f;
+                var pts = new Vector2[16];
+                for (int k = 0; k < pts.Length; k++)
+                {
+                    float u = k / (pts.Length - 1f) * 2f - 1f;
+                    pts[k] = V(u * 1.9f, y + u * u * 0.12f * i * 0.5f);
+                }
+                c.Ink(Shape.Polyline(0.012f, pts), A(plankDark, 0.85f), inside);
+                for (int k = 0; k < pts.Length; k++) pts[k].y -= 0.02f;
+                c.Ink(Shape.Polyline(0.006f, pts), A(plankLight, 0.6f), inside);
+            }
+            // Yarısı dökülmüş eski boya şeridi
+            Sdf band = Shape.Intersect(inside, Shape.Box(V(0f, -0.08f), new Vector2(4f, 0.12f)));
+            c.Ink(band, paint);
+            foreach (Vector3 chip in new[] { new Vector3(-1.1f, -0.08f, 0.07f), new Vector3(-0.2f, -0.1f, 0.05f), new Vector3(0.9f, -0.07f, 0.08f), new Vector3(1.4f, -0.09f, 0.05f) })
+                c.Ink(Shape.Ellipse(V(chip.x, chip.y), new Vector2(chip.z * 1.8f, chip.z)), paintChip, band);
+            // Kaburga çivileri
+            for (float x = -1.5f; x <= 1.51f; x += 0.5f)
+                foreach (float y in new[] { -0.02f, -0.3f, -0.5f })
+                    c.Ink(Shape.Circle(V(x, y), 0.016f), A(P.metalDark, 0.9f), inside);
+            // Omurga ve küpeşte
+            c.Part(Shape.Box(V(0f, 0.12f), new Vector2(3.72f, 0.07f), 0.03f), plankDark, Small);
+
+            // İpte asılı yamru tabela
+            c.Part(Shape.Polyline(0.012f, V(-0.55f, 0.06f), V(-0.42f, -0.12f)), rope, Flat(0.006f));
+            c.Part(Shape.Polyline(0.012f, V(0.55f, 0.06f), V(0.42f, -0.12f)), rope, Flat(0.006f));
+            Sdf sign = Shape.Polygon(V(-0.62f, -0.1f), V(0.6f, -0.14f), V(0.56f, -0.5f), V(-0.58f, -0.46f));
+            c.Part(sign, C(0.90f, 0.78f, 0.56f), Medium);
+            c.Ink(Shape.Box(V(0f, -0.3f), new Vector2(1.2f, 0.012f), 0f, -2f), A(plankDark, 0.35f), sign);
+            foreach (Vector2 n in new[] { V(-0.5f, -0.16f), V(0.48f, -0.19f) }) c.Ink(Shape.Circle(n, 0.022f), P.metalDark);
+
+            // Gövdeye sarılmış halat
+            var ropePts = new Vector2[10];
+            for (int i = 0; i < ropePts.Length; i++) ropePts[i] = V(1.48f + (i % 2) * 0.05f, 0.08f - i * 0.07f);
+            for (int i = 0; i < ropePts.Length; i++)
+                c.Part(Shape.Box(ropePts[i], new Vector2(0.16f, 0.06f), 0.03f, 18f), i % 2 == 0 ? rope : ropeDark, Flat(0.008f));
+            // Deniz yıldızı
+            var star = new Vector2[10];
+            for (int i = 0; i < 10; i++)
+            {
+                float ang = (90f + i * 36f) * Mathf.Deg2Rad;
+                float r = i % 2 == 0 ? 0.16f : 0.07f;
+                star[i] = V(-1.22f + Mathf.Cos(ang) * r, -0.32f + Mathf.Sin(ang) * r);
+            }
+            Sdf starShape = Shape.Inflate(Shape.Polygon(star), 0.015f);
+            c.Part(starShape, C(0.95f, 0.55f, 0.36f), Small);
+            for (int i = 0; i < 5; i++) c.Ink(Shape.Circle(Vector2.Lerp(V(-1.22f, -0.32f), star[i * 2], 0.55f), 0.012f), A(C(1f, 0.85f, 0.65f), 0.9f));
+            // Midyeler ve sarkan yosun
+            foreach (Vector3 b in new[] { new Vector3(-0.86f, -0.56f, 0.05f), new Vector3(-0.76f, -0.58f, 0.035f), new Vector3(0.95f, -0.55f, 0.045f), new Vector3(1.06f, -0.53f, 0.03f) })
+            {
+                c.Part(Shape.Circle(V(b.x, b.y), b.z), P.stoneLight, Flat(0.01f));
+                c.Ink(Shape.Circle(V(b.x, b.y + b.z * 0.2f), b.z * 0.35f), A(P.outline, 0.7f));
+            }
+            c.Part(Shape.Polyline(0.018f, V(0.15f, -0.6f), V(0.1f, -0.68f), V(0.16f, -0.76f)), P.seaweed, Flat(0.008f));
+        }
+
         // ---------------- Küçük parçalar ----------------
 
         static void Tag(ArtCanvas c)
@@ -401,6 +501,23 @@ namespace CannonDeepSea.EditorTools.Art
             c.Ink(Shape.Inflate(tail, 0.035f), C(0.42f, 0.27f, 0.20f));
             c.Ink(tail, C(0.99f, 0.95f, 0.85f));
             c.Ink(Shape.Box(V(-0.02f, 0.1f), V(0.5f, 0.1f)), C(0.99f, 0.95f, 0.85f));
+        }
+
+        // Akıntı oku: dalgalı gövde, sağa bakan sivri uç (renk çalışma anında verilir)
+        static void CurrentArrow(ArtCanvas c)
+        {
+            var pts = new Vector2[18];
+            for (int i = 0; i < pts.Length; i++)
+            {
+                float u = i / (pts.Length - 1f);
+                pts[i] = V(Mathf.Lerp(-0.42f, 0.18f, u), Mathf.Sin(u * Mathf.PI * 2f) * 0.07f);
+            }
+            Sdf body = Shape.Polyline(0.055f, pts);
+            Sdf head = Shape.Polygon(V(0.12f, 0.2f), V(0.46f, 0f), V(0.12f, -0.2f), V(0.2f, 0f));
+            Sdf arrow = Shape.Union(body, head);
+            c.Ink(Shape.Inflate(arrow, 0.035f), new Color(0.03f, 0.1f, 0.14f, 0.9f));
+            c.Ink(arrow, Color.white);
+            c.Ink(Shape.Polyline(0.015f, pts), new Color(1f, 1f, 1f, 1f));
         }
 
         static void IconDisk(ArtCanvas c)

@@ -15,9 +15,9 @@ namespace CannonDeepSea.Economy
         [Tooltip("Gelir çarpanına eklenebilecek en büyük oran (1 = gelir en fazla iki katına çıkar).")]
         [SerializeField, Min(0f)] float maxIncomeBonus = 1f;
 
-        readonly float[] _incomeBonus = new float[2];
+        readonly float[] _incomeBonus = new float[Teams.Count];
 
-        readonly float[] _pearls = new float[2];
+        readonly float[] _pearls = new float[Teams.Count];
 
         /// <summary>Bir takımın inci sayısı (tam sayı olarak) değişince tetiklenir.</summary>
         public event Action<Team, int> Changed;

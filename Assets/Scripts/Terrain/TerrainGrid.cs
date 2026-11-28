@@ -82,5 +82,37 @@ namespace CannonDeepSea.TerrainSystem
 
             return changed ? new RectInt(minX, minY, maxX - minX + 1, maxY - minY + 1) : default;
         }
+
+        /// <summary>
+        /// Yapının altını doldurur: [x0, x1] hücre aralığında topY'den aşağı, katı zemine kadar her sütunu doldurur;
+        /// iki yanda 'feather' hücre boyunca tepe eğimle alçalır (yamaca dökülen toprak yığını).
+        /// Derinlik (R) yeni yüzeye göre yazılır. Değişen alanı döner.
+        /// </summary>
+        public RectInt FillMound(int x0, int x1, int topY, int feather, float slope, int maxDepth)
+        {
+            int minX = Mathf.Max(0, x0 - feather), maxX = Mathf.Min(Width - 1, x1 + feather);
+            int minY = int.MaxValue, maxY = int.MinValue;
+            bool changed = false;
+            for (int x = minX; x <= maxX; x++)
+            {
+                int outside = x < x0 ? x0 - x : x > x1 ? x - x1 : 0;
+                // Yanlarda yumuşak, yuvarlak bir düşüş
+                float t = feather > 0 ? outside / (float)feather : 0f;
+                int top = topY - Mathf.RoundToInt(slope * feather * t * t);
+                if (top >= Height) top = Height - 1;
+                int depth = 0;
+                for (int y = top; y >= 0 && depth < maxDepth; y--, depth++)
+                {
+                    int i = y * Width + x;
+                    if (Pixels[i].a >= _solidAlpha && depth > 0) break;
+                    byte r = (byte)Mathf.Clamp(depth * 255 / 64, 0, 255);
+                    Pixels[i] = new Color32(r, Pixels[i].g, 0, 255);
+                    changed = true;
+                    minY = Mathf.Min(minY, y);
+                    maxY = Mathf.Max(maxY, y);
+                }
+            }
+            return changed ? new RectInt(minX, minY, maxX - minX + 1, maxY - minY + 1) : default;
+        }
     }
 }

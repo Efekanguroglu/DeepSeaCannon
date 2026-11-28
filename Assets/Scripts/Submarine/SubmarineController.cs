@@ -89,17 +89,27 @@ namespace CannonDeepSea.Submarine
             _body.linearVelocity = KeepOnScreen(velocity + _knock);
         }
 
+        CannonDeepSea.TerrainSystem.DestructibleTerrain _terrain;
+
+        // Denizaltı haritanın (zeminin) sınırları içinde kalır; zemin yoksa kameranın görüş alanında.
+        // Kamera oyuncuyu izleyen geniş haritalarda rakipler ekranın dışında da dolaşabilir.
         Vector2 KeepOnScreen(Vector2 velocity)
         {
-            if (viewCamera == null) viewCamera = Camera.main;
-            if (viewCamera == null || !viewCamera.orthographic) return velocity;
+            if (_terrain == null) _terrain = FindAnyObjectByType<CannonDeepSea.TerrainSystem.DestructibleTerrain>();
+            Rect area;
+            if (_terrain != null && _terrain.Grid != null) area = _terrain.WorldBounds;
+            else
+            {
+                if (viewCamera == null) viewCamera = Camera.main;
+                if (viewCamera == null || !viewCamera.orthographic) return velocity;
+                float h = viewCamera.orthographicSize, w = h * viewCamera.aspect;
+                Vector2 center = viewCamera.transform.position;
+                area = new Rect(center.x - w, center.y - h, 2f * w, 2f * h);
+            }
 
-            float halfHeight = viewCamera.orthographicSize;
-            float halfWidth = halfHeight * viewCamera.aspect;
-            Vector2 c = viewCamera.transform.position;
             Vector2 p = _body.position;
-            float minX = c.x - halfWidth + screenPadding.x, maxX = c.x + halfWidth - screenPadding.x;
-            float minY = c.y - halfHeight + screenPadding.y, maxY = c.y + halfHeight - screenPadding.y;
+            float minX = area.xMin + screenPadding.x, maxX = area.xMax - screenPadding.x;
+            float minY = area.yMin + screenPadding.y, maxY = area.yMax - screenPadding.y;
 
             if ((p.x <= minX && velocity.x < 0f) || (p.x >= maxX && velocity.x > 0f)) velocity.x = 0f;
             if ((p.y <= minY && velocity.y < 0f) || (p.y >= maxY && velocity.y > 0f)) velocity.y = 0f;

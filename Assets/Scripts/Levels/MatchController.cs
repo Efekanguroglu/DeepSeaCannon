@@ -82,25 +82,74 @@ namespace CannonDeepSea.Levels
             }
         }
 
+        readonly bool[] _seen = new bool[Teams.Count];
+        readonly bool[] _eliminated = new bool[Teams.Count];
+
+        /// <summary>Kalesi yıkılıp oyundan düşen takım (beş kişilik maçta).</summary>
+        public event Action<Team> TeamEliminated;
+
+        int _seenCount { get { int n = 0; foreach (bool b in _seen) if (b) n++; return n; } }
+
+        /// <summary>Bu maçta kalesi görülen ve henüz düşmemiş takımların sayısı.</summary>
+        public int TeamsAlive { get; private set; }
+
         void CheckHeadquarters()
         {
-            bool playerAlive = false, enemyAlive = false;
+            var alive = new bool[Teams.Count];
             foreach (Building building in Building.All)
             {
                 if (building.Definition == null || !building.Definition.isHeadquarters) continue;
-                if (building.Team == playerTeam) playerAlive = true;
-                else enemyAlive = true;
+                alive[(int)building.Team] = true;
             }
 
-            // İki karargâh da sahnede görülmeden maç bitmesin (açılış anı)
+            int seen = 0, living = 0;
+            for (int i = 0; i < Teams.Count; i++)
+            {
+                if (alive[i]) _seen[i] = true;
+                if (_seen[i]) seen++;
+                if (alive[i]) living++;
+            }
+            TeamsAlive = living;
+
+            // En az iki karargâh sahnede görülmeden maç bitmesin (açılış anı)
             if (!_armed)
             {
-                _armed = playerAlive && enemyAlive;
+                _armed = seen >= 2 && living == seen;
                 return;
             }
 
-            if (!playerAlive) End(MatchState.Lost);
-            else if (!enemyAlive) End(MatchState.Won);
+            for (int i = 0; i < Teams.Count; i++)
+            {
+                if (!_seen[i] || alive[i] || _eliminated[i]) continue;
+                _eliminated[i] = true;
+                if ((Team)i != playerTeam) Eliminate((Team)i);
+            }
+
+            if (!alive[(int)playerTeam]) End(MatchState.Lost);
+            else if (living == 1) End(MatchState.Won);
+        }
+
+        // Kalesi düşen takımın yapıları çöker, denizaltısı batar
+        void Eliminate(Team team)
+        {
+            TeamEliminated?.Invoke(team);
+            float delay = 0.3f;
+            foreach (Building building in new System.Collections.Generic.List<Building>(Building.All))
+            {
+                if (building == null || building.Team != team || building.Health == null) continue;
+                StartCoroutine(Collapse(building.Health, delay));
+                delay += 0.25f;
+            }
+            foreach (var captain in FindObjectsByType<CannonDeepSea.AI.AiCaptain>())
+                if (captain.Team == team) captain.gameObject.SetActive(false);
+            foreach (var repairer in FindObjectsByType<CannonDeepSea.Submarine.Repairer>())
+                if (repairer.Team == team) repairer.gameObject.SetActive(false);
+        }
+
+        static System.Collections.IEnumerator Collapse(Health health, float delay)
+        {
+            yield return new WaitForSeconds(delay);
+            if (health != null) health.Damage(health.Current + 1f);
         }
 
         void End(MatchState result)
@@ -113,7 +162,7 @@ namespace CannonDeepSea.Levels
             if (resultSubtitle != null)
             {
                 resultSubtitle.text = result == MatchState.Won
-                    ? "Rakibin kalesi dibe gömüldü.   R: Yeniden oyna"
+                    ? (TeamsAlive > 1 || _seenCount > 2 ? "Denizin tek hâkimi sensin.   R: Yeniden oyna" : "Rakibin kalesi dibe gömüldü.   R: Yeniden oyna")
                     : "Kalen yıkıldı.   R: Yeniden oyna";
             }
 

@@ -18,8 +18,8 @@ namespace CannonDeepSea.Combat
         /// <summary>Sahnedeki tüm atıcılar.</summary>
         public static IReadOnlyList<ProjectileLauncher> All => s_all;
 
-        static readonly float[] s_rateScale = { 1f, 1f };
-        static readonly float[] s_rateUntil = { -1f, -1f };
+        static readonly float[] s_rateScale = { 1f, 1f, 1f, 1f, 1f };
+        static readonly float[] s_rateUntil = { -1f, -1f, -1f, -1f, -1f };
 
         /// <summary>Takımın kulelerinin dolma süresi çarpanı (kaptan yeteneği etkinken 1'den küçük).</summary>
         public static float TeamCooldownScale(Team team) => Time.time < s_rateUntil[(int)team] ? s_rateScale[(int)team] : 1f;
@@ -160,7 +160,8 @@ namespace CannonDeepSea.Combat
         {
             _building = GetComponentInParent<Building>();
             if (battlefield == null) battlefield = FindAnyObjectByType<Battlefield>();
-            if (Team == Team.Right) _aim = new Vector2(-1f, 1f).normalized;
+            // Namlu başta haritanın ortasına doğru bakar
+            if (battlefield != null && transform.position.x > battlefield.Bounds.center.x) _aim = new Vector2(-1f, 1f).normalized;
             if (aimMode == AimMode.Automatic) _aim = Vector2.up;
         }
 

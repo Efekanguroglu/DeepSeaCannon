@@ -60,7 +60,10 @@ namespace CannonDeepSea.UI
             _chosen = true;
 
             GameSettings.DifficultyIndex = index;
-            if (opponent != null) opponent.SetDifficulty(difficulties.Get(index));
+            // Bütün rakip kaptanlar (beş kişilik maçta dördü) aynı zorlukta oynar
+            foreach (AiCaptain captain in FindObjectsByType<AiCaptain>())
+                captain.SetDifficulty(difficulties.Get(index));
+            if (opponent != null && !opponent.isActiveAndEnabled) opponent.SetDifficulty(difficulties.Get(index));
 
             if (match != null) match.BeginMatch();
             else gameObject.SetActive(false);
